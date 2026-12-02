@@ -1,0 +1,37 @@
+name: "CodeQL Analysis"
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  schedule:
+    - cron: '0 3 * * 0'
+
+jobs:
+  analyze:
+    name: Analyze
+    # 스위치: self-hosted runner 사용
+    runs-on: self-hosted
+    permissions:
+      code-security-policy: read
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: python
+          # self-hosted runner에서 CodeQL 실행
+          # 추가 설정은 GitHub CodeQL 문서를 참조
+
+      - name: Auto-multilingual
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/${{ github.repository_owner }}"
