@@ -317,7 +317,7 @@
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
 - [ ] **2.3-11 SSH 데몬 빈암호 사용 인증 허용 제한**
-  - 양호: etc/ssh/sshd\_config 설정에 PermitEmptyPasswords 설정이 없거나 no인 경우
+  - 양호: etc/ssh/sshd_config 설정에 PermitEmptyPasswords 설정이 없거나 no인 경우
   - 조치: ssh 빈 암호 인증 허용 사용 제한 설정 — 1. vi 편집기를 이용하여 /etc/ssh/sshd_config 파일을 연 후 #…
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
@@ -1041,7 +1041,7 @@
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
 - [ ] **2.10-03 타 사용자에 권한 부여 옵션 제한**
-  - 양호: grant\_priv 권한이 적절한 사용자에게만 부여되어 있는 경우
+  - 양호: grant_priv 권한이 적절한 사용자에게만 부여되어 있는 경우
   - 조치: 불필요한 grant_priv 권한 제거 — 1) mysql> USE mysql; 2) mysql> REVOKE grant opti…
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
@@ -1111,7 +1111,7 @@
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
 - [ ] **2.11-06 xp_cmdshell 사용 제한**
-  - 양호: xp\_cmdshell이 제한되어 있는 경우
+  - 양호: xp_cmdshell이 제한되어 있는 경우
   - 조치: 1) SQL Server Management Studio → 개체 탐색기 → 컴퓨터 이름 → 오른쪽 마우스 → 패싯…
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
@@ -1366,7 +1366,7 @@
 **나. 보안 설정**
 
 - [ ] **2.16-03 타 사용자에 권한 부여 옵션 사용 제한**
-  - 양호: grant\_priv권한이 적절한 사용자에게 부여되어 있는 경우
+  - 양호: grant_priv권한이 적절한 사용자에게 부여되어 있는 경우
   - 조치: 권한 부여 해제 — 1) csql> REVOKE 특정 권한 on 테이블 FROM 계정;
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
@@ -1651,7 +1651,7 @@
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
 - [ ] **2.21-10 OS_ROLES, REMOTE_OS_AUTHENTICATION, REMOTE_OS_ROLES 설정**
-  - 양호: OS\_ROLES, REMOTE\_OS\_ROLES 설정이 FALSE로 설정되어 있는 경우
+  - 양호: OS_ROLES, REMOTE_OS_ROLES 설정이 FALSE로 설정되어 있는 경우
   - 조치: 설정 변경 SQL> ALTER SYSTEM SET OS_ROLES=FALSE SCOPE=spfile; SQL> ALTER SYST…
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
@@ -1659,7 +1659,7 @@
 
 - [ ] **2.21-11 최신 보안 패치 적용**
   - 양호: 최신 보안 패치를 적용하고 있는 경우
-  - 조치: SQL&gt; SELECT BANNER\_FULL FROM V$VERSION; 최신 보안 패치 적용
+  - 조치: SQL&gt; SELECT BANNER_FULL FROM V$VERSION; 최신 보안 패치 적용
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
 - [ ] **2.21-12 로그 활성화**
@@ -2303,7 +2303,7 @@
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
 - [ ] **2.29-24 공유 파일 시스템 인증을 위한 TLS 활성화**
-  - 양호: 1. /etc/manila/manila.conf 파일에서 [keystone\_authtoken] 섹션의 auth\_…
+  - 양호: 1. /etc/manila/manila.conf 파일에서 [keystone_authtoken] 섹션의 auth_…
   - 조치: vi /etc/manila/manila.conf [keystone_authtoken] ... auth_protocol = http…
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
@@ -2405,7 +2405,7 @@
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
 - [ ] **2.29-44 블록 스토리지 볼륨 암호화**
-  - 양호: 1. /etc/cinder/cinder.conf 파일에서 [KEY\_MANAGER] 섹션의 api\_class 매개…
+  - 양호: 1. /etc/cinder/cinder.conf 파일에서 [KEY_MANAGER] 섹션의 api_class 매개…
   - 조치: ... api_class = castellan.key_manager.barbican_key_manager.BarbicanKeyMa…
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
@@ -2429,12 +2429,12 @@
 **가. 보안 설정**
 
 - [ ] **2.30-01 오류 메시지 노출**
-  - 양호: display\_errors 항목이 Off로 설정된 경우
+  - 양호: display_errors 항목이 Off로 설정된 경우
   - 조치: PHP 설정 파일 조회
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
 - [ ] **2.30-02 불필요한 헤더 정보 노출**
-  - 양호: expose\_php가 Off로 설정된 경우
+  - 양호: expose_php가 Off로 설정된 경우
   - 조치: PHP 설정 파일에서 수정 — 1) # vi /[PHP 설치 디렉터리]/php.ini expose_php = Off
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
@@ -2444,12 +2444,12 @@
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
 - [ ] **2.30-04 불필요한 명령어 사용제한**
-  - 양호: disable\_functions에 설정(불필요한 함수)이 존재할 경우
+  - 양호: disable_functions에 설정(불필요한 함수)이 존재할 경우
   - 조치: PHP 설정 파일에서 수정 — 1) # vi /[PHP 설치 디렉터리]/php.ini 예시) disable_functions =…
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
 - [ ] **2.30-05 PHP 실행 경로 제한**
-  - 양호: open\_basedir에 경로를 지정한 경우
+  - 양호: open_basedir에 경로를 지정한 경우
   - 조치: PHP 설정 파일에서 수정 — 1) # vi /[PHP 설치 디렉터리]/php.ini ※ 경로를 여러 개 지정할 시 :(콜론) 구…
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
@@ -2471,7 +2471,7 @@
 
 - [ ] **2.31-02 불필요한 계정 권한 제거**
   - 양호: 불필요한 계정이나 권한이 존재하지 않는 경우
-  - 조치: 1) # [RabbitMQ 설치 디렉터리]/sbin/rabbitmqctl list\_users 2. ￭ 불필요한 계…
+  - 조치: 1) # [RabbitMQ 설치 디렉터리]/sbin/rabbitmqctl list_users 2. ￭ 불필요한 계…
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
 - [ ] **2.31-03 접속 IP 제한**
@@ -2849,7 +2849,7 @@
 
 - [ ] **2.38-04 로그 활성화**
   - 양호: 로그가 활성화되어 있는 경우
-  - 조치: 1) director.events.record\_events를 true로 설정
+  - 조치: 1) director.events.record_events를 true로 설정
   - 결과: ☐ 양호 ☐ 취약 ☐ N/A / 증적:
 
 - [ ] **2.38-05 최신 보안 패치 적용**
