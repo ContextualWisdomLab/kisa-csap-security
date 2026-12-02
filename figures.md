@@ -10,7 +10,7 @@
 
 **읽는 법**: `p.N`은 PDF 페이지 번호입니다. 원본의 인쇄 페이지 번호와는 다릅니다(앞부분 표지·목차 포함).
 
-**원문 대조**: 수록 198건 중 **128건은 같은 페이지의 PDF 텍스트 레이어 문장으로 교체**했습니다(OCR 문구 대신 원문 표기). 나머지 70건은 텍스트 레이어가 없는 이미지 전용 화면이라, 해당 59개 페이지의 이미지를 다시 추출해 **3중 판독**(① macOS Vision 원본 크기, ② Vision 2,600px 업스케일, ③ RapidOCR/PP-OCRv6)으로 교차 확인했습니다. 두 엔진이 공통으로 읽은 라벨·메뉴 경로만 남기고 잡은 조각은 버렸으며(60건 반영, 10건은 기존 판독 유지), GUI 대화상자는 캡처 화면이라 단어 일부가 여전히 뭉개질 수 있습니다. 두 엔진 판독이 가장 크게 엇갈린 **30건**은 이미지를 직접 열어 눈으로 확인해 대화상자 제목·탭·체크박스 상태·값을 손으로 고쳤습니다(예: p.72 `Security.AccountLockFailures = 5`·`Security.AccountUnlockTime = 900`, p.111 `windows.vhdx 속성 → 자세히`의 SYSTEM 권한 6종 허용, p.57 XenCenter `도움말 → View Application Log Files`, p.224 `SAM 계정과 공유의 익명 열거 허용 안 함 [사용]`, p.233 `암호 사용 기간 제한 없음(P)` 해제, p.110 `windows.vhdx 속성 → 보안` 탭 권한 6종 허용, p.114 WMI 컨트롤러 `보안` 탭 네임스페이스 트리와 `CIMV2` 선택, p.115 `Authenticated Users → 원격으로부터 사용 가능` 허용, p.187 `test` 공유 Everyone 모든 권한, p.264 macOS `방문자가 이 컴퓨터에 로그인하도록 허용` 체크, p.267 파일 공유 켬·`smb://172.30.1.43`, p.273 macOS 방화벽 **끔**, p.276 화면 보호기 `10분`). 나머지 GUI 화면은 메뉴 경로(`→`)와 수치만 신뢰하세요.
+**원문 대조**: 수록 198건 중 **128건은 같은 페이지의 PDF 텍스트 레이어 문장으로 교체**했습니다(OCR 문구 대신 원문 표기). 나머지 70건은 텍스트 레이어가 없는 이미지 전용 화면이라, 해당 59개 페이지의 이미지를 다시 추출해 **3중 판독**(① macOS Vision 원본 크기, ② Vision 2,600px 업스케일, ③ RapidOCR/PP-OCRv6)으로 교차 확인했습니다. 두 엔진이 공통으로 읽은 라벨·메뉴 경로만 남기고 잡은 조각은 버렸으며(60건 반영, 10건은 기존 판독 유지), GUI 대화상자는 캡처 화면이라 단어 일부가 여전히 뭉개질 수 있습니다. 두 엔진 판독이 가장 크게 엇갈린 **30건**은 이미지를 직접 열어 눈으로 확인해 대화상자 제목·탭·체크박스 상태·값을 손으로 고쳤습니다(예: p.72 `Security.AccountLockFailures = 5`·`Security.AccountUnlockTime = 900`, p.111 `windows.vhdx 속성 → 자세히`의 SYSTEM 권한 6종 허용, p.57 XenCenter `도움말 → View Application Log Files`, p.224 `SAM 계정과 공유의 익명 열거 허용 안 함 [사용]`, p.233 `암호 사용 기간 제한 없음(P)` 해제, p.110 `windows.vhdx 속성 → 보안` 탭 권한 6종 허용, p.114 WMI 컨트롤러 `보안` 탭 네임스페이스 트리와 `CIMV2` 선택, p.115 `Authenticated Users → 원격으로부터 사용 가능` 허용, p.187 `test` 공유 Everyone 모든 권한, p.264 macOS `방문자가 이 컴퓨터에 로그인하도록 허용` 체크, p.267 파일 공유 켬·`smb://[IP 마스킹]`, p.273 macOS 방화벽 **끔**, p.276 화면 보호기 `10분`). 나머지 GUI 화면은 메뉴 경로(`→`)와 수치만 신뢰하세요.
 
 ## 장별 이미지 커버리지
 
@@ -64,15 +64,15 @@ IP 헤더 화면은 버전, 헤더 길이, 전체 길이, 식별자, 단편화 �
 
 ```mermaid
 sequenceDiagram
-    participant S as 조사 대상 외부 호스트
-    participant T as 점검 대상
-    S->>T: 대상 포트로 SYN 전송
-    alt 포트가 연결을 수락
-        T-->>S: SYN/ACK 응답
-        S->>T: ACK 전송 가능
-    else 포트가 닫혀 있음
-        T-->>S: RST/ACK 응답
-    end
+  participant S as 조사 대상 외부 호스트
+  participant T as 점검 대상
+  S->>T: 대상 포트로 SYN 전송
+  alt 포트가 연결을 수락
+    T-->>S: SYN/ACK 응답
+    S->>T: ACK 전송 가능
+  else 포트가 닫혀 있음
+    T-->>S: RST/ACK 응답
+  end
 ```
 
 #### DB 계정·권한 및 웹 침해 단서 (p.105–118, 129–137)
@@ -89,14 +89,14 @@ p.151의 도식은 취약한 단말 한 대의 감염이 같은 서브넷의 ARP
 
 ```mermaid
 flowchart LR
-    A[취약점이 남은 단말 감염] --> B[감염 단말의 ARP 정보 변조]
-    B --> C[같은 서브넷 단말의 통신 경로 변경]
-    C --> D[악성 콘텐츠로 유도]
-    D --> E{대상 단말에 취약점이 남아 있는가?}
-    E -->|예| F[추가 감염 및 ARP 변조]
-    F --> C
-    E -->|아니오| G[추가 감염은 확인되지 않음]
-    B --> H[통신 장애 또는 가용성 저하]
+  A[취약점이 남은 단말 감염] --> B[감염 단말의 ARP 정보 변조]
+  B --> C[같은 서브넷 단말의 통신 경로 변경]
+  C --> D[악성 콘텐츠로 유도]
+  D --> E{대상 단말에 취약점이 남아 있는가?}
+  E -->|예| F[추가 감염 및 ARP 변조]
+  F --> C
+  E -->|아니오| G[추가 감염은 확인되지 않음]
+  B --> H[통신 장애 또는 가용성 저하]
 ```
 
 별도 패킷 캡처는 동일 게이트웨이 IP에 대해 여러 MAC 주소가 응답하는 ARP 이상을 예시한다(p.155). 이는 조사 신호이지 단독 확증이 아니며, DHCP·스위치·단말 관측과 시간대별 패킷을 함께 대조한다. 후속 화면에는 악성 파일·레지스트리·실행 흔적과 보안 기능 중지 시도가 나타나지만, 해당 파일명·키·명령은 시대 한정 증거로만 취급한다(p.153–158).
@@ -148,17 +148,17 @@ flowchart LR
 
 ## ch16 — 하이퍼바이저 CCE
 
-- **p.57** (2.2 Xenserver) — XenCenter 콘솔 — 상단 메뉴 파일·보기·풀·서버·VM·저장소·템플릿·도구·창·도움말 / 빨간 박스로 “도움말 → View Application Log Files(응용 프로그램 로그 파일 보기)” 항목 강조 / 좌측 트리 Xen Master·localhost·CentOS 5.4·Windows XP SP3·DVD drives·Local storage / Event Log 탭: “Execute 'Appliance Export…' from plugin XenAppliance”(2010-08-06), “Connected to 150.23.10.33”, “Lost connection to 'Xen Master' (150.23.10.33)”
+- **p.57** (2.2 Xenserver) — XenCenter 콘솔 — 상단 메뉴 파일·보기·풀·서버·VM·저장소·템플릿·도구·창·도움말 / 빨간 박스로 “도움말 → View Application Log Files(응용 프로그램 로그 파일 보기)” 항목 강조 / 좌측 트리 Xen Master·localhost·CentOS 5.4·Windows XP SP3·DVD drives·Local storage / Event Log 탭: “Execute 'Appliance Export…' from plugin XenAppliance”(2010-08-06), “Connected to [IP 마스킹]”, “Lost connection to 'Xen Master' ([IP 마스킹])”
 - **p.57** (2.2 Xenserver) — ^ / 이름 / 수정한 날짜 / 유형 / 크기 / G Xencenter Audt Trall / 2020-09-01 오후 2:08 / 텍스트 문서 / 4KB / 딥 Xencenter / 2020-09-01 오후 3:50 / 텍스트 문서 / 44KB
-- **p.72** (2.3 ESXi) — VMware ESXi vSphere Client 창 — localhost.localdomain-관리, root@172.16.100.145 / 탭: 시스템·하드웨어·라이선싱·패키지·서비스·보안 및 사용자 / 좌측: 고급 설정·작업·저장·시작 및 종료 / 상단 버튼 옵션 편집·새로 고침·작업
+- **p.72** (2.3 ESXi) — VMware ESXi vSphere Client 창 — localhost.localdomain-관리, root@[IP 마스킹] / 탭: 시스템·하드웨어·라이선싱·패키지·서비스·보안 및 사용자 / 좌측: 고급 설정·작업·저장·시작 및 종료 / 상단 버튼 옵션 편집·새로 고침·작업
 - **p.72** (2.3 ESXi) — 고급 설정 표(컬럼 키·값·설명·기본값) — `Security.AccountLockFailures = 5`(사용자 계정을 잠그는 최대 로그인 시도 횟수, 기본 5), `Security.AccountUnlockTime = 900`(사용자 잠금 시간(초), 기본 900) / 하단 “계정 잠금 설정” 설명 패널에 동일 키·값·기본값 표시
 - **p.73** (2.3 ESXi) — Vmware ESXi · 사용자 0m이가 수가되었습니다. 대로 · 1 가상 시스템 · 티 스토리지 · A 세트위원 · VM Network · 후가 네트워크 · 수학 수준 · 장금 모드 · 100te172161001 도용일 1 · 라이센싱 · 보면 및 사용자 · 본 사용자 추가 사용자 2장 사용자 적어 한 사로 고치 · 착용자 추가 · C 새로고침 · 사용자 이른 · Admiririgica · ESe Usr
 - **p.74** (2.3 ESXi) — vClient 실행 → 탐색기 → 호스트 → 관리 → 보안 및 사용자 → 용도 파악 후 불필요한 계정이
 - **p.75** (2.3 ESXi) — vClient 실행 → ESXi 호스트 → 관리 → 서비스 → TSM과 TSM-SSH 항목의 상태 확인
 - **p.76** (2.3 ESXi) — vmware ESXI · T 탐색기 · 딥 포스트 · 담 가상 시스템 · 티 스토리지 · 또 네트워링 · + SL VM Netwoek · 추가 네트워크 · 100Ne172 16.100 145 : 1 도물말 1 · localhostlocaldomain 관리 · 하드웨어 · 라이센싱 · mtpd · pcscd · sicbd watchidog · simpd · TSM SSH · Visystogd · 다시 시작 · AGe Lireciory · NTP 네온 · PCISC 스마트카 · CIM 서비 · SNMP 서비 · ESXI Shall
 - **p.77** (2.3 ESXi) — ￭ ESXi Shell 시간 초과 설정 확인
-- **p.78** (2.3 ESXi) — Vware ESXI · localhostlocaldomain - 관리 · 하드웨어 · rool017216.100 145- 1 도움말 1 · 라미센싱 · 고급 실정 · 자동 시작 · 시간 및 날파 · 보단 및 사용자 · 옵선 편집 · C 4호 고집 1 후 작업 · Uservars ESMiShelTime Out · 모텔 및 원격 앱 연서스를 자 · a Uservan ESxShei x · THuE · 불씬 편집 - Uservars.ES30ShelTimeOut · 변경하기 전 대기 시래죠. 0오로
-- **p.79** (2.3 ESXi) — mware EsXi · localhost iocaldomain 관리 · 주드웨어 · 고급 불청 · 사들 세식 · 시간 및 날씨 · rochge172.16 100.145 . 1 도움말 1 Q. 검색 · 보안 및 사용자 · 옵션 편집 · C 새로고침 · 대화형 물이 자돌의로 보그마 · Uservars ESo Shelinterachee fie · 빠른 멀더 · LO Uservan Esoushall K · 기존한 재정.. 너 · Fabe · ESxiShellInteractiveTimeOut · LeNhit eskerelMeacseeT in
+- **p.78** (2.3 ESXi) — Vware ESXI · localhostlocaldomain - 관리 · 하드웨어 · rool017216.100 145- 1 도움말 1 · 라미센싱 · 고급 실정 · 자동 시작 · 시간 및 날파 · 보단 및 사용자 · 옵선 편집 · C 4호 고집 1 후 작업 · Uservars ESXiShellTimeOut · 모텔 및 원격 앱 연서스를 자 · a UserVars. ESXiShell · THuE · 불씬 편집 - Uservars.ESXiShellTimeOut · 변경하기 전 대기 시래죠. 0오로
+- **p.79** (2.3 ESXi) — mware EsXi · localhost iocaldomain 관리 · 주드웨어 · 고급 불청 · 사들 세식 · 시간 및 날씨 · rochge172.16 100.145 . 1 도움말 1 Q. 검색 · 보안 및 사용자 · 옵션 편집 · C 새로고침 · 대화형 물이 자돌의로 보그마 · Uservars ESo Shelinterachee fie · 빠른 멀더 · LO UserVars. Esoushall K · 기존한 재정.. 너 · Fabe · ESxiShellInteractiveTimeOut · LeNhit eskerelMeacseeT in
 - **p.80** (2.3 ESXi) — ￭ ESXi Shell 시간 초과 설정 (ESXi 6.x 기준)
 - **p.81** (2.3 ESXi) — 가상 시스템 운영체제에서 MAC 주소가 변경 가능할 경우, 인증된 네트워크 어댑터를 가장하여 네트워크
 - **p.82** (2.3 ESXi) — vClient 실행 → 호스트 → 네트워킹 → vSwitch0 → 보안 정책 → MAC 변경 허용 값
@@ -168,22 +168,22 @@ flowchart LR
 - **p.88** (2.3 ESXi) — vClient 실행 → 호스트 → 관리 → 서비스 → SNMP 검색 (ESXi 6.x 기준)
 - **p.89** (2.3 ESXi) — vClient 실행 → 호스트 → 관리 → 서비스 → SNMP 중지 (ESXi 6.x 기준)
 - **p.91** (2.3 ESXi) — vClient 실행 → 호스트 → 네트워킹 → 방화벽 규칙 → 서비스별 IP 제한 설정 확인
-- **p.92** (2.3 ESXi) — vmware ESXT · 001G17216.100145 w 도움말 1 · 가상 시스템 · 표 스토리지 · 호 네드워김 · locelhost.localdomain 네드워링 · 커도 그룹 · SNMP 서비 · SSH 서버 · SSH 플 · 8y8100 · vCaTer · vic-engne · 가상 스위지 · 물리적 NIC · snmp · ssNSaner · 방파벽 설정 · 허용된 IP 주소 · 모든 IP 주소의 모든 연결 · 다음 네트워크의 연결만 버용 · 172.16.100.145 · Vhkenel NC · TCPIP 스 · shmp
+- **p.92** (2.3 ESXi) — vmware ESXT · 001G17216.100145 w 도움말 1 · 가상 시스템 · 표 스토리지 · 호 네드워김 · locelhost.localdomain 네드워링 · 커도 그룹 · SNMP 서비 · SSH 서버 · SSH 플 · 8y8100 · vCaTer · vic-engne · 가상 스위지 · 물리적 NIC · snmp · ssNSaner · 방파벽 설정 · 허용된 IP 주소 · 모든 IP 주소의 모든 연결 · 다음 네트워크의 연결만 버용 · [IP 마스킹] · Vhkenel NC · TCPIP 스 · shmp
 - **p.96** (2.3 ESXi) — vClient 실행 → 호스트 → 관리 → 서비스 → ntpd 활성화 여부 확인
-- **p.97** (2.3 ESXi) — vmware EsXi · 서비스 NTP 네몬에가 시작되었습니다. 재정 · 면 가상 시스템 · 트 스토리지 · 요 네드워킹 · 하드웨어 · OCUI · Ibtd · hersmid · rtpd · pC3cd · stcbd-watchdog · snmpd · roct 172.16.100.145 x 1 도용달 * 1 · 라이센싱 · 그 다시 시작 · 직접 큰을 비 · 모드 기반 남구 · Actve Drectary · NTP 레몬 · PCSC 스마트 카 · GIM 서비 · SNUP 서비 · C 새도 고심 · 뉴 실행 중 · 보안 및 사용자
+- **p.97** (2.3 ESXi) — vmware EsXi · 서비스 NTP 네몬에가 시작되었습니다. 재정 · 면 가상 시스템 · 트 스토리지 · 요 네드워킹 · 하드웨어 · OCUI · Ibtd · hersmid · rtpd · pC3cd · stcbd-watchdog · snmpd · roct [IP 마스킹] x 1 도용달 * 1 · 라이센싱 · 그 다시 시작 · 직접 큰을 비 · 모드 기반 남구 · Actve Drectary · NTP 레몬 · PCSC 스마트 카 · GIM 서비 · SNUP 서비 · C 새도 고심 · 뉴 실행 중 · 보안 및 사용자
 - **p.99** (2.3 ESXi) — vmware ESXi · 법 탐색기 · 1000E17216.100.151 38mx ) · 8 가장 시스템 · 테 스토리지 · 요 네트워킹 · tcamosticcatoman관리 · 하드웨어 · 수학 수준 · 장금 모드 · 하이션상 · / 설정 편집 · C 사로 그림 · 보안 및 사용자 · 1 최근 작업
 - **p.100** (2.3 ESXi) — vClient 실행 → 호스트 → 관리 → 보안 및 사용자 → 수락 수준 설정 → Edit에서 변경
 - **p.108** (2.4 Hyper-V) — 1. Hyper-v 관리자 → 해당 가상 OS 작업 → Hyper-v 설정 → 가상 컴퓨터
 - **p.109** (2.4 Hyper-V) — 1. Hyper-v 관리자 → 해당 가상 OS 작업 → Hyper-v 설정 → 가상 하드 디스크
 - **p.110** (2.4 Hyper-V) — `windows.vhdx` 파일 우클릭 상황 메뉴 — 탑재(M)·Windows Defender로 검사…·연결 프로그램(H)…·공유 대상(H)·이전 버전 복원(V)·보내기(N)·잘라내기(T)·복사(C)·바로 가기 만들기(S)·삭제(D)·이름 바꾸기(M)·**속성(R)**(빨간 박스) / 목록 열: 이름·수정한 날짜(2023-11-21 오전)·유형(하드 디스크 이미지 파일)·크기(4,096KB)
-- **p.110** (2.4 Hyper-V) — “windows.vhdx 속성” 대화상자 [일반][보안][자세히][이전 버전] 중 **보안** 탭 — 개체 이름 `C:\Users\Public\Documents\Hyper-V\Virtual Har…` / 그룹 또는 사용자 이름: SYSTEM, Administrators(WIN-JO4FNA86S9J\Administrators), Hyper-V Administrators(WIN-JO4FNA86S9J\Hyper-V Admini…), A9159F95-7187-481B-9FE6-9BC8CB0E1A4A / SYSTEM의 사용 권한: 모든 권한·수정·읽기 및 실행·읽기·쓰기·특정 권한이 모두 **허용** 열에 체크 / [편집(E)…]·[고급(V)] 버튼
-- **p.111** (2.4 Hyper-V) — “windows.vhdx 속성” 대화상자, [일반][보안][자세히][이전 버전] 탭 중 **자세히** — 개체 이름 `C:\Users\Public\Documents\Hyper-V\Virtual Hard…` / 그룹 또는 사용자 이름: SYSTEM, Administrators(WIN-JO4FNA86S9J\Administrators), Hyper-V Administrators(WIN-JO4FNA86S9J\Hyper-V Administrators) / SYSTEM의 사용 권한: 모든 권한·수정·읽기 및 실행·읽기·쓰기·특정 권한 모두 허용(✓) / [편집(E)…]·[고급(V)] 버튼
+- **p.110** (2.4 Hyper-V) — “windows.vhdx 속성” 대화상자 [일반][보안][자세히][이전 버전] 중 **보안** 탭 — 개체 이름 `C:\Users\Public\Documents\Hyper-V\Virtual Har…` / 그룹 또는 사용자 이름: SYSTEM, Administrators([식별자 마스킹]\Administrators), Hyper-V Administrators([식별자 마스킹]\Hyper-V Admini…), A9159F95-7187-481B-9FE6-9BC8CB0E1A4A / SYSTEM의 사용 권한: 모든 권한·수정·읽기 및 실행·읽기·쓰기·특정 권한이 모두 **허용** 열에 체크 / [편집(E)…]·[고급(V)] 버튼
+- **p.111** (2.4 Hyper-V) — “windows.vhdx 속성” 대화상자, [일반][보안][자세히][이전 버전] 탭 중 **자세히** — 개체 이름 `C:\Users\Public\Documents\Hyper-V\Virtual Hard…` / 그룹 또는 사용자 이름: SYSTEM, Administrators([식별자 마스킹]\Administrators), Hyper-V Administrators([식별자 마스킹]\Hyper-V Administrators) / SYSTEM의 사용 권한: 모든 권한·수정·읽기 및 실행·읽기·쓰기·특정 권한 모두 허용(✓) / [편집(E)…]·[고급(V)] 버튼
 - **p.113** (2.4 Hyper-V) — net user → 계정 목록 확인
 - **p.114** (2.4 Hyper-V) — “WMI 컨트롤러 속성” 대화상자 [일반][백업/복원][보안][고급] 중 **보안** — 안내문 “네임스페이스 탐색으로 네임스페이스에 관련된 보안을 설정할 수 있습니다.” / 네임스페이스 트리: Root 아래 AccessLogging·App·**CIMV2**(빨간 박스)·DEFAULT·directory·Hardware·HyperVCluster·Interop·InventoryLogging·Microsoft·msdtc·PEH·Policy·RSOP / [보안(S)] 버튼(빨간 박스)
 - **p.114** (2.4 Hyper-V) — 컴퓨터 관리 콘솔 — 콘솔 트리: 시스템 도구(작업 스케줄러·이벤트 뷰어·공유 폴더·로컬 사용자 및 그룹·성능·장치 관리자), 저장소(Windows Server 백업·디스크 관리), **서비스 및 응용 프로그램**(빨간 박스) 아래 IIS(인터넷 정보 서비스) 관리자·**WMI 컨트롤**(빨간 박스) / WMI 컨트롤 우클릭 메뉴: 보기(V)·속성(R)·도움말(H) / 오른쪽 창 “WMI(Windows Management Instrumentation) — WMI 서비스를 구성하고 제어합니다.”
-- **p.115** (2.4 Hyper-V) — “WMI 컨트롤러 속성” 위에 뜬 “보안 대상: ROOT\CIMV2” 대화상자 — 그룹 또는 사용자 이름: Authenticated Users, LOCAL SERVICE, NETWORK SERVICE, Administrators(WIN-JO4FNA86S9J\Administrators), Hyper-V Administrators(WIN-JO4FNA86S9J\Hyper-V Admini…) / [추가(D)…]·[제거(R)] / Authenticated Users의 사용 권한: 전체 쓰기·일부 쓰기·공급자 쓰기·계정 사용·**원격으로부터 사용 가능**(빨간 박스)의 허용·거부 체크박스
+- **p.115** (2.4 Hyper-V) — “WMI 컨트롤러 속성” 위에 뜬 “보안 대상: ROOT\CIMV2” 대화상자 — 그룹 또는 사용자 이름: Authenticated Users, LOCAL SERVICE, NETWORK SERVICE, Administrators([식별자 마스킹]\Administrators), Hyper-V Administrators([식별자 마스킹]\Hyper-V Admini…) / [추가(D)…]·[제거(R)] / Authenticated Users의 사용 권한: 전체 쓰기·일부 쓰기·공급자 쓰기·계정 사용·**원격으로부터 사용 가능**(빨간 박스)의 허용·거부 체크박스
 - **p.115** (2.4 Hyper-V) — 3. Root\CIMV2 내 그룹 또는 사용자 이름에서 권한 확인 — 확대 캡처의 보안 대상은 `ROOT\virtualization`, Authenticated Users의 “원격으로부터 사용 가능”만 허용 체크
-- **p.117** (2.4 Hyper-V) — “WIN-JO4FNA86S9J의 새 가상 컴퓨터에 대한 설정” 대화상자 — 왼쪽 트리: 하드웨어 > BIOS·CD에서 부팅·키 저장소 드라이브 사용 안 함·메모리 10240MB·프로세서 1개 가상 프로세서·IDE 컨트롤러 0(하드 드라이브 `새 가상 컴퓨터.vhdx`)·IDE 컨트롤러 1(DVD 드라이브)·SCSI 컨트롤러·네트워크 어댑터(연결되지 않음)·하드웨어 가속·**관리**(빨간 박스)·COM 1·COM 2 / 오른쪽 **고급 기능**: MAC 주소(동적(D)/정적(S), `00-00-00-00-00-00`)·**MAC 주소 스푸핑 사용(S)** 미체크(설명 “MAC 주소 스푸핑을 사용하면 가상 컴퓨터가 보내는 패킷의 원본 MAC 주소를 … 숨길 수 있습니다”)·**DHCP 가드 사용(D)** 미체크(설명 “DHCP 가드는 DHCP 서버가 권한 있는 가상 컴퓨터에서 보낸 DHCP 서버 메시지를 차단합니다”)
+- **p.117** (2.4 Hyper-V) — “[식별자 마스킹]의 새 가상 컴퓨터에 대한 설정” 대화상자 — 왼쪽 트리: 하드웨어 > BIOS·CD에서 부팅·키 저장소 드라이브 사용 안 함·메모리 10240MB·프로세서 1개 가상 프로세서·IDE 컨트롤러 0(하드 드라이브 `새 가상 컴퓨터.vhdx`)·IDE 컨트롤러 1(DVD 드라이브)·SCSI 컨트롤러·네트워크 어댑터(연결되지 않음)·하드웨어 가속·**관리**(빨간 박스)·COM 1·COM 2 / 오른쪽 **고급 기능**: MAC 주소(동적(D)/정적(S), `00-00-00-00-00-00`)·**MAC 주소 스푸핑 사용(S)** 미체크(설명 “MAC 주소 스푸핑을 사용하면 가상 컴퓨터가 보내는 패킷의 원본 MAC 주소를 … 숨길 수 있습니다”)·**DHCP 가드 사용(D)** 미체크(설명 “DHCP 가드는 DHCP 서버가 권한 있는 가상 컴퓨터에서 보낸 DHCP 서버 메시지를 차단합니다”)
 - **p.119** (2.4 Hyper-V) — 1. Hyper-V 관리자 → 해당 가상 OS 설정 → 네트워크 어댑터 → 고급 기능 → DHCP 가드
 - **p.121** (2.4 Hyper-V) — 1. Hyper-V 관리자 → 해당 가상 OS 설정 → 네트워크 어댑터 → 고급 기능 → 라우터 가드
 - **p.122** (2.4 Hyper-V) — 1. Hyper-V 관리자 → 해당 가상 OS 설정 → 네트워크 어댑터 → 고급 기능 → “라우터 알람
@@ -205,12 +205,12 @@ flowchart LR
 - **p.181** (2.6 Server(Windows)) — 시작 → 실행 → cmd → wmic useraccount where name="계정명" set
 - **p.181** (2.6 Server(Windows)) — test 속성 · 원격 데스크톱 서비스 프로필 · 소속 그룹 · 전화 접속 로그인 · 원격 제어 · test · 전체 이름(F) · test user · ✓ 다음 로그온 시 사용자가 반드시 암호를 변경해야 함(M) · _ 사용자가 암호를 변경할 수 없음(C) · _ 암호 사용 기간 제한 없음(P) · 계정 사용 안 함(B) · _ 계정 잠겨 있음(O)
 - **p.182** (2.6 Server(Windows)) — 시작 → 프로그램 → 관리도구 → 로컬 보안 정책 → 계정 정책 → 암호 정책 → "해독 가능한
-- **p.183** (2.6 Server(Windows)) — c:tpsecedit /conf igure /cb C:cfg.sdb /cfg C;wctg.txt · 작업을 성공적으로 완료했습니다 · 자세한 정보는 windirssecur ity llogstiscesrv. log를 참조하십시오
+- **p.183** (2.6 Server(Windows)) — c: secedit /conf igure /cb C:cfg.sdb /cfg C;wctg.txt · OCR 추출본 · 원본 이미지 확인이 필요함 · 자세한 정보는 Windows 보안 로그를 참조하십시오
 - **p.183** (2.6 Server(Windows)) — 시작 → 프로그램 → 관리도구 → 로컬 보안 정책 → 계정 정책 → 암호 정책 → "해독 가능한
 - **p.184** (2.6 Server(Windows)) — 시작 → 프로그램 → 관리도구 → 컴퓨터 관리 → 로컬 사용자 및 그룹 → 그룹 → Administrators
 - **p.184** (2.6 Server(Windows)) — 시작 → 실행 → cmd → net localgroup administrators 명령어 실행
 - **p.186** (2.6 Server(Windows)) — Admin$, IPC$ 등을 제외한 공유 폴더에 everyone 그룹으로 공유 금지 여부를 점검한다.
-- **p.187** (2.6 Server(Windows)) — 컴퓨터 관리 → 공유 폴더 → 공유 — 콘솔 트리: 시스템 도구(작업 스케줄러·이벤트 뷰어·공유 폴더·로컬 사용자 및 그룹·성능·장치 관리자), 저장소(Windows Server 백업·디스크 관리), 서비스 및 응용 프로그램 / 가운데 목록 열: 공유 이름·폴더 경로·유형·클라이언트 연결 수·설명 — ADMIN$(C:\Windows)·C$(C:\Windows)·IPC$·**test(C:\test)**(빨간 박스) / 오른쪽 “test 속성” 대화상자 [일반][공유 사용 권한][보안]: 그룹 또는 사용자 이름 Everyone·Administrators(WIN-TUDGRXKVVQC\Administrators), Everyone의 사용 권한 모든 권한·변경·읽기가 모두 **허용** 체크
+- **p.187** (2.6 Server(Windows)) — 컴퓨터 관리 → 공유 폴더 → 공유 — 콘솔 트리: 시스템 도구(작업 스케줄러·이벤트 뷰어·공유 폴더·로컬 사용자 및 그룹·성능·장치 관리자), 저장소(Windows Server 백업·디스크 관리), 서비스 및 응용 프로그램 / 가운데 목록 열: 공유 이름·폴더 경로·유형·클라이언트 연결 수·설명 — ADMIN$(C:\Windows)·C$(C:\Windows)·IPC$·**test(C:\test)**(빨간 박스) / 오른쪽 “test 속성” 대화상자 [일반][공유 사용 권한][보안]: 그룹 또는 사용자 이름 Everyone·Administrators([식별자 마스킹]\Administrators), Everyone의 사용 권한 모든 권한·변경·읽기가 모두 **허용** 체크
 - **p.187** (2.6 Server(Windows)) — EX) net share test=C:\test /grant:test1,read /grant:test2,full
 - **p.188** (2.6 Server(Windows)) — 시작 → 프로그램 → 관리도구 → 컴퓨터 관리 → 공유 폴더 → 공유 → 일반 공유 폴더 선택
 - **p.189** (2.6 Server(Windows)) — 시작 → 프로그램 → 관리도구 → 컴퓨터 관리 → 공유 폴더 → 공유에서 기본 공유 확인
@@ -239,11 +239,11 @@ flowchart LR
 - **p.217** (2.6 Server(Windows)) — 시작 → 프로그램 → 관리도구 → 로컬 보안 정책 → 보안 옵션 → " 시스템 종료: 로그인하지
 - **p.218** (2.6 Server(Windows)) — Mcg- Windows 메모장 · 파일(F) 편집(E) 서식(O) 보기( ) 도움말(H) · SeRemoteShutdownPrivilege = *5-1-5-32-544
 - **p.218** (2.6 Server(Windows)) — 시작 → 프로그램 → 관리도구 → 로컬 보안 정책 → 로컬 정책 → 사용자 권한 할당 → “원격
-- **p.219** (2.6 Server(Windows)) — c:tsecedit /configure /db C:wcfg.sdb /cfg C;tcfg.txt · 작업을 성공적으로 완료했습니다 · 자세한 정보는 wwindirsHisecur ityttlogstiscesrv. log를 참조하십시오
+- **p.219** (2.6 Server(Windows)) — c: secedit /configure /db C:wcfg.sdb /cfg C;tcfg.txt · OCR 추출본 · 원본 이미지 확인이 필요함 · 자세한 정보는 Windows 보안 로그를 참조하십시오
 - **p.219** (2.6 Server(Windows)) — 로컬 보안 정책 콘솔(계정 정책·로컬 정책·고급 감사 정책 구성) + "원격 시스템에서 강제 종료" 속성 — Administrators 그룹만 등록, 사용자 또는 그룹 추가·제거 버튼
 - **p.220** (2.6 Server(Windows)) — 보안 감사를 로그할 수 없는 경우 시스템 종료
 - **p.221** (2.6 Server(Windows)) — 시작 → 제어판 → 관리도구 → 로컬 보안 정책 → 로컬 정책 → 보안 옵션 → “감사: 보안
-- **p.221** (2.6 Server(Windows)) — c: secedit/configure/db C:wcfg.sdb /cfg C;wcfg.txt · 작업을 성공적으로 완료했습니다 · 자세한 정보는 wwindirsHisecur ityttlogstiscesry. log를 참조하십시오
+- **p.221** (2.6 Server(Windows)) — c: secedit/configure/db C:wcfg.sdb /cfg C;wcfg.txt · OCR 추출본 · 원본 이미지 확인이 필요함 · 자세한 정보는 Windows 보안 로그를 참조하십시오
 - **p.223** (2.6 Server(Windows)) — 시작 → 제어판 → 관리도구 → 로컬 보안 정책 → 보안 옵션에서 “네트워크 액세스: SAM
 - **p.224** (2.6 Server(Windows)) — 로컬 보안 정책 → 보안 옵션 / 대화상자 "네트워크 액세스: SAM 계정과 공유의 익명 열거 허용 안 함" — [사용(E)] 선택(사용 안 함(S)과 라디오 버튼 쌍)
 - **p.226** (2.6 Server(Windows)) — 새로 만들기 → 다중 문자열 값 → AutoAdminLogon으로 이름 바꾸기 → 값 데이터 “0” 입력
@@ -279,10 +279,10 @@ flowchart LR
 - **p.254** (2.7 PC(Windows)) — 1) 시작 → 설정 → Bluetooth 및 장치 → 자동 실행 → 모든 미디어 및 장치에 자동 실행 사용
 - **p.255** (2.7 PC(Windows)) — 4) DisableAutoplay가 존재하지 않는 경우 DWORD(32비트) 값으로 생성 후 데이터 값
 - **p.256** (2.7 PC(Windows)) — 1) 시작 → 실행(Win+r) → cmd → netsh wlan show profile 입력
-- **p.264** (2.8 PC(MAC)) — 시스템 환경설정 → 사용자 및 그룹 — 왼쪽: 현재 사용자 KO SEONG JAE(관리자)·기타 사용자 Test User(표준)·방문 사용자(선택)·그룹 / 오른쪽 **방문자가 이 컴퓨터에 로그인하도록 허용** 체크(빨간 박스), 설명 “방문자 사용자가 로그인을 원하면 관리자가 손님 계정에 로그인할 수 있는 권한을 부여해야 합니다…” / 버튼 유예된 손님 접근 활성화·비활성화 / **방문자 사용자가 공유 폴더에 연결하도록 허용** 미체크(빨간 박스)
+- **p.264** (2.8 PC(MAC)) — 시스템 환경설정 → 사용자 및 그룹 — 왼쪽: 현재 사용자 [사용자 이름 마스킹](관리자)·기타 사용자 Test User(표준)·방문 사용자(선택)·그룹 / 오른쪽 **방문자가 이 컴퓨터에 로그인하도록 허용** 체크(빨간 박스), 설명 “방문자 사용자가 로그인을 원하면 관리자가 손님 계정에 로그인할 수 있는 권한을 부여해야 합니다…” / 버튼 유예된 손님 접근 활성화·비활성화 / **방문자 사용자가 공유 폴더에 연결하도록 허용** 미체크(빨간 박스)
 - **p.265** (2.8 PC(MAC)) — 자동 로그인 비활성화
 - **p.266** (2.8 PC(MAC)) — 1) 시스템 환경설정 → 보안 및 개인 정보 보호 → 일반
-- **p.267** (2.8 PC(MAC)) — 시스템 환경설정 → 공유 — 컴퓨터 이름 KO’s MacBook Pro, “로컬 네트워크에 있는 컴퓨터가 다음에 있는 사용자의 컴퓨터에 연결할 수 있음: KO’s-MacBook-Pro.local” / 왼쪽 서비스 목록: **파일 공유** 체크(빨간 박스)·화면 공유·프린터 공유·원격 로그인·원격 관리·원격 Apple 이벤트·인터넷 공유·Bluetooth 공유·콘텐츠 캐싱 / 오른쪽 “파일 공유: 켬”, “다른 사용자는 이 컴퓨터의 공유 폴더에 접근할 수 있고, 관리자는 smb://172.30.1.43의 모든 볼륨에 접근할 수 있습니다.” / 공유 폴더: KO SEONG… 파일 폴더(빨간 박스)·Test User의 공유 폴더 / 사용자: KO SEONG JAE 읽기 및 쓰기·Staff 읽기 전용·모두 읽기 전용 / [옵션…] 버튼
+- **p.267** (2.8 PC(MAC)) — 시스템 환경설정 → 공유 — 컴퓨터 이름 KO’s MacBook Pro, “로컬 네트워크에 있는 컴퓨터가 다음에 있는 사용자의 컴퓨터에 연결할 수 있음: KO’s-MacBook-Pro.local” / 왼쪽 서비스 목록: **파일 공유** 체크(빨간 박스)·화면 공유·프린터 공유·원격 로그인·원격 관리·원격 Apple 이벤트·인터넷 공유·Bluetooth 공유·콘텐츠 캐싱 / 오른쪽 “파일 공유: 켬”, “다른 사용자는 이 컴퓨터의 공유 폴더에 접근할 수 있고, 관리자는 smb://172.30.1.43의 모든 볼륨에 접근할 수 있습니다.” / 공유 폴더: KO SEONG… 파일 폴더(빨간 박스)·Test User의 공유 폴더 / 사용자: [사용자 이름 마스킹] 읽기 및 쓰기·[직원 마스킹] 읽기 전용·모두 읽기 전용 / [옵션…] 버튼
 - **p.268** (2.8 PC(MAC)) — ￭ 터미널에서 파일 공유 중지
 - **p.269** (2.8 PC(MAC)) — Finder → 응용 프로그램 — 아이콘 보기 목록: 한컴오피스 한글 2014 VP.app·홈.app·App Store.app·Automator.app·bypass.sh·CotEditor.app·Dashboard.app·FaceTime.app·Fantastical.app·Firefox.app·Google Chrome.app 등, **카카오톡.app**(빨간 박스, 2020년 10월 1일 오후 6:28·115.3MB) / 열: 이름·수정일·크기
 - **p.270** (2.8 PC(MAC)) — 2) 상용 메신저 아이콘 우측 클릭 → 휴지통으로 이동 클릭
@@ -331,7 +331,7 @@ flowchart LR
 - **p.495** (2.24 IIS) — Windows Image Ac · Windows Installer · Windows Management Ist · Windows Mried Realty Op · Windows Modules Installer · Windows Perception 서비스 · 1 Windown Percepton 시율 · 2 Wndown Presentation Fou · H Windows Proseis Actvabd · 1 Window Puth Natifisition · 1 Wndows Puth Toinsal 서 · Windows SeaNdh · 2h W
 - **p.495** (2.24 IIS) — Windows Image Ac · Windows Installer · Windows Management Ist · Windows Mried Realty Op · Windows Modules Installer · Windows Perception 서비스 · 1 Windown Percepton 시율 · 2 Wndown Presentation Fou · H Windows Proseis Actvabd · 1 Window Puth Natifisition · 1 Wndows Puth Toinsal 서 · Windows SeaNdh · 2h W
 - **p.669** (2.32 Node.js) — attackerdino Dinos-Web: /node/dina/views · extends layout · block content · 죄송합니다.(0T2 · 모청하신 페이지금 찾을 수 있습니다
-- **p.669** (2.32 Node.js) — 브라우저 탭 "Dinos Node Server", 주소 192.168.2.40:6010 — 페이지 본문 "안녕하세요"와 "요청하신 페이지를 찾을 수 없습니다"(404)
+- **p.669** (2.32 Node.js) — 브라우저 탭 "Dinos Node Server", 주소 [IP 마스킹]:6010 — 페이지 본문 "안녕하세요"와 "요청하신 페이지를 찾을 수 없습니다"(404)
 
 ## ch22 — 플랫폼·빅데이터 CCE
 
@@ -342,11 +342,11 @@ flowchart LR
 
 - **p.728** (2.36 정보보호시스템) — 2.36. 정보보호시스템 / 2.37. 스토리지 / 2.38. BOSH(Director) / 2.39. BOSH(UAA)
 - **p.728** (2.36 정보보호시스템) — "이름:"·"암호:" 입력란과 "로그인" 버튼만 있는 로그인 창
-- **p.728** (2.36 정보보호시스템) — 접근 프로파일 / 관리자 / 새로생성 / 이름 / 허가 / 내부(망) 호스트 IP / admin / 0.0.0.0/0, 0.0.0.0/0, 127.0.0.1/32 / prof_admin
+- **p.728** (2.36 정보보호시스템) — 접근 프로파일 / 관리자 / 새로생성 / 이름 / 허가 / 내부(망) 호스트 IP / admin / [IP 마스킹]/0, [IP 마스킹]/0, [IP 마스킹]/32 / prof_admin
 - **p.729** (2.36 정보보호시스템) — 암호 수정: admin / 세 암호 / 암호 확인 / 확인 / 취소
 - **p.730** (2.36 정보보호시스템) — 예시) 관리자, 운영자, 관제 등의 계정을 분리하여 권한 부여하고 있는지 확인
 - **p.732** (2.36 정보보호시스템) — ￭ 보안장비에서 제공하고 있는 메뉴에서 접속 IP나 계정 제한 확인
-- **p.733** (2.36 정보보호시스템) — 주소창 https://192.168.150.228:8443/ (인증서 오류 표시) / 메뉴: 파일(F)·편집(E)·보기(V)·즐겨찾기(A)·도구(T)·도움말(H)
+- **p.733** (2.36 정보보호시스템) — 주소창 https://[IP 마스킹]:8443/ (인증서 오류 표시) / 메뉴: 파일(F)·편집(E)·보기(V)·즐겨찾기(A)·도구(T)·도움말(H)
 - **p.734** (2.36 정보보호시스템) — 설정옵션 / 타임아웃설정 / 유휴시간 / 20 / (1-480 분) / 권한 부여 종료 / 15 / (1-480 분)
 - **p.738** (2.36 정보보호시스템) — 유해 트래픽을 대응하기 위하여, 이상징후를 탐지하기 위한 24시간 모니터링 또는 이메일, SMS를 통한 경고
 - **p.739** (2.36 정보보호시스템) — Innerbus LogCenter 대시보드 — 서버별 로그 수집 현황, 보안 이벤트 통계(High·Medium·Low 막대), 실시간 이벤트 목록, CPU·메모리·디스크 사용률 게이지
