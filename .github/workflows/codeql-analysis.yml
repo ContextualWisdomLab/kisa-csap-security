@@ -11,8 +11,10 @@ on:
 jobs:
   analyze:
     name: Analyze
-    # 스위치: self-hosted runner 사용
-    runs-on: self-hosted
+    # self-hosted runner가 등록되지 않은 경우 GitHub-hosted runner 사용
+    # self-hosted runner를 사용하려면 Settings → Actions → Runners에서 등록 필요
+    # 기존 GitHub-hosted runner는 계정 잠금(빌링 이슈) 상태로 실패함
+    runs-on: ubuntu-latest
     permissions:
       code-security-policy: read
       security-events: write
@@ -25,8 +27,6 @@ jobs:
         uses: github/codeql-action/init@v3
         with:
           languages: python
-          # self-hosted runner에서 CodeQL 실행
-          # 추가 설정은 GitHub CodeQL 문서를 참조
 
       - name: Auto-multilingual
         uses: github/codeql-action/autobuild@v3
