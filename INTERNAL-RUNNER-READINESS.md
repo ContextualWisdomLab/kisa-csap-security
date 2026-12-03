@@ -1,17 +1,19 @@
 # Internal Runner Readiness
 
-## Current state
+## Current status
 
-The repository currently has no documented, executable onboarding route for its organization’s internal runner group. The existing CodeQL workflow remains on GitHub-hosted `ubuntu-latest` and must stay there. Do not add a repository workflow that requests internal runners until the central workflow, repository protection, and fail-closed checks below are in place and verified.
+**Blocked; do not dispatch jobs to an internal runner.** This public repository's `main` branch has no branch-protection rule or ruleset. No safe, pre-authorized Noema or internal-runner route for this repository is confirmed.
 
-## Required before activation
+The organization runner-group observations do not establish a usable route:
 
-1. Protect `main` with required pull requests, required independent approvals, stale-approval dismissal, and required status checks. Disallow direct pushes and force pushes; apply the rules to administrators and bypass-capable actors.
-2. Grant this repository access only to the centrally maintained workflow `ContextualWisdomLab/.github/.github/workflows/noema-review.yml@refs/heads/main`. This is the exact allowed workflow identifier. Its admission guard rejects pull requests whose head repository differs from the target repository, so fork heads are not admitted. Keep the runner group limited to explicitly selected workflows. Do not allow this repository's local workflows, other branches, tags, or arbitrary refs.
-3. The central workflow must reject every event other than an explicitly approved trusted event, reject fork-originated pull requests, and verify the target repository and protected `main` ref before requesting the internal runner. It must not check out, execute, or otherwise consume pull-request-controlled code or inputs on that runner.
-4. Its acceptance gate must fail closed unless the repository is eligible, the event and ref are allowed, and required review evidence is present and valid. Missing, malformed, stale, or mismatched evidence must fail rather than skip or pass. Verify rejection for fork PRs, all PR events, unprotected refs, and refs other than `main`.
-5. Publish real, independently verifiable evidence for both the reviewed PR head and the central review workflow revision. Record the target job SHA and the Noema review commit SHA as distinct values. A merge commit is not the PR head SHA; do not treat them as interchangeable.
+- Group 13 (`CWL CI isolated`) does not include this repository, has workflow restrictions disabled, and its selected runners are offline.
+- Group 6 (`CWL central control`) allowlists `ContextualWisdomLab/.github/.github/workflows/noema-review.yml@refs/heads/main`, but that allowlist alone does not grant this repository access or establish an execution route. The Noema job's current runner selector points to group 13, not group 6.
+- The central workflow's same-repository PR-head guard excludes fork-originated PR heads. That guard does not make the overall Noema route for this repository approved or ready.
 
-## Remaining dependency
+## Not authorized in this change
 
-The organization must publish and authorize the exact protected-main central workflow and document its event, repository, ref, and evidence contract. Repository maintainers must then apply and verify the required `main` protections and exact workflow access. Until those prerequisites exist, this repository cannot safely run on the internal runner; this readiness note intentionally does not activate it.
+Do not connect this repository to group 13, change central workflow mappings or allowlists, alter runner-group or repository permissions, change secrets or tokens, or dispatch jobs. Group 6 is not a substitute execution path. Existing CodeQL remains on GitHub-hosted `ubuntu-latest`.
+
+## Resume criteria
+
+Reassess only after maintainers verify the repository's required `main` protections and the organization confirms, in writing, the exact approved repository-to-runner-group and Noema workflow path, including effective workflow/ref restrictions and required credentials. Confirm the selected runner is online and that the central workflow's event, fork rejection, target repository/ref checks, and fail-closed evidence acceptance are tested for this repository. Record the target job SHA separately from the Noema workflow commit SHA; a merge commit is not the PR head. Until those checks are independently verified and authorization is explicit, keep internal-runner dispatch disabled.
