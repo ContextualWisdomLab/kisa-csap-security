@@ -16,7 +16,7 @@ jobs:
     # 기존 GitHub-hosted runner는 계정 잠금(빌링 이슈) 상태로 실패함
     runs-on: ubuntu-latest
     permissions:
-      code-security-policy: read
+      contents: read
       security-events: write
 
     steps:
