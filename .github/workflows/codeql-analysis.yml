@@ -1,37 +1,64 @@
-name: "CodeQL Analysis"
+name: CodeQL Analysis
 
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+    branches: [main]
   schedule:
     - cron: '0 3 * * 0'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: kisa-codeql-main
+  cancel-in-progress: false
 
 jobs:
   analyze:
     name: Analyze
-    # self-hosted runner가 등록되지 않은 경우 GitHub-hosted runner 사용
-    # self-hosted runner를 사용하려면 Settings → Actions → Runners에서 등록 필요
-    # 기존 GitHub-hosted runner는 계정 잠금(빌링 이슈) 상태로 실패함
-    runs-on: ubuntu-latest
+    # The organization runner group must independently admit only this
+    # repository and this workflow on refs/heads/main. No shared fallback.
+    if: ${{ github.repository == 'ContextualWisdomLab/kisa-csap-security' && github.ref == 'refs/heads/main' && github.ref_protected && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    runs-on:
+      group: kisa-csap-codeql-trusted
+      labels: [self-hosted, linux, x64, kisa-csap-codeql]
+    timeout-minutes: 30
     permissions:
       contents: read
       security-events: write
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Require protected main on a self-hosted runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = ContextualWisdomLab/kisa-csap-security
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_REF_PROTECTED" = true
+          test "$RUNNER_ENVIRONMENT" = self-hosted
+          case "$GITHUB_EVENT_NAME" in
+            push|schedule|workflow_dispatch) ;;
+            *) exit 1 ;;
+          esac
 
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+      - name: Check out the admitted commit
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify checked-out commit
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Initialize Python CodeQL without a project build
+        uses: github/codeql-action/init@cdf488f595d80d6e07e03d4674febd5ab45fa938 # v4.37.9
         with:
           languages: python
+          build-mode: none
 
-      - name: Auto-multilingual
-        uses: github/codeql-action/autobuild@v3
-
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+      - name: Analyze and publish to this repository
+        uses: github/codeql-action/analyze@cdf488f595d80d6e07e03d4674febd5ab45fa938 # v4.37.9
         with:
-          category: "/${{ github.repository_owner }}"
+          category: /language:python
