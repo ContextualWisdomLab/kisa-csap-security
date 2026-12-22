@@ -1,6 +1,6 @@
 ---
 name: kisa-csap-security
-description: "Knowledge base from KISA's CSAP certification guide (2026.07), cloud vulnerability guide (2024), and incident analysis procedure (2010). Use for CSAP controls, CCE checks, cloud incident response, host/network/database forensics, and evidence handling.""
+description: "Knowledge base from KISA's CSAP certification guide (2026.07), cloud vulnerability guide (2024), and incident analysis procedure (2010). Use for CSAP controls, CCE checks, cloud incident response, host/network/database forensics, and evidence handling."
 ---
 
 <!-- argument-hint: [topic, control ID (e.g. 10.1.2, 14.3.1), CCE product (e.g. ESXi, MySQL), or chapter number (ch01–ch29)] -->
