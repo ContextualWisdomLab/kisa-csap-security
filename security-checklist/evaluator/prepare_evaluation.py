@@ -56,6 +56,7 @@ def main(csv_path, out_dir, scope="all"):
                 rule = hits[0][1]
             case_modules += rule.get("켜기", [])
             case_candidates.update(rule.get("끄기후보", []))
+        case_candidates.difference_update(case_modules)
         print("적용 모듈:", sorted(set(case_modules)))
         print("해당없음 후보:", sorted(case_candidates))
     elif scope == "withdrawal":
