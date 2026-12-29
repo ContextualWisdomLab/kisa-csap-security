@@ -1,117 +1,153 @@
 #!/usr/bin/env python3
-"""results.json 판정을 엑셀 사본에 반영한다. 원본은 수정하지 않으며,
-출력 경로가 원본과 같으면 거부한다. 전수 검증(중복·없는 ID·판정값·필수 필드)에
-실패하면 아무것도 쓰지 않고 비정상 종료한다.
+"""results.json의 판정을 검증하고 체크리스트 엑셀 사본에 원자적으로 반영한다.
 
-results.json 형식:
-[{"id":"SEC-001.1","result":"양호|미흡|해당없음|미확인|평가 예정|조건부 이월",
-  "evidence":"근거·증적번호","action":"조치 계획","owner":"담당","due":"YYYY-MM-DD",
-  "exception_id":"EX-001"}]
-한글 키(근거/조치/담당/기한/예외신청번호)도 받는다.
-필수 필드: 양호=evidence, 미흡=action+owner+due, 해당없음=evidence+exception_id,
-조건부 이월=action+owner+due+exception_id, 평가 예정=owner+due, 미확인=evidence 또는 action.
-미확인은 결과 열을 비우고 조치 계획에 사유를 적는다. 판정이 바뀌면 반대 칸
-(해당없음 사유·증적·담당·기한·조치)의 옛 값을 남기지 않고 초기화한다."""
-import collections, datetime, json, os, shutil, sys
+사용법: python apply_results.py INPUT.xlsx results.json OUTPUT.xlsx
+결과 목록의 각 객체는 id, result와 판정별 필수 문자열을 가진다.
+양호: evidence. 미흡: action, owner, due. 해당없음: evidence, exception_id.
+조건부 이월: action, owner, due, exception_id. 평가 예정: owner, due.
+미확인: evidence 또는 action. 해당없음 신청번호는 승인 자체가 아니다.
+기한은 YYYY-MM-DD다. 원본과 출력은 다른 파일이어야 한다.
+"""
+import collections
+import datetime
+import json
+import os
+import re
+import sys
+import tempfile
+from pathlib import Path
+
 from openpyxl import load_workbook
 
 RESULTS = ("양호", "미흡", "해당없음", "미확인", "평가 예정", "조건부 이월")
 ALIASES = {"evidence": ("evidence", "근거", "증적"), "action": ("action", "조치", "조치 계획"),
            "owner": ("owner", "담당"), "due": ("due", "기한"),
            "exception_id": ("exception_id", "예외신청번호", "신청번호")}
+REQUIRED = ("ID", "결과", "해당없음 사유", "증적번호·파일명", "담당", "기한", "조치 계획")
 
-def field(r, name):
-    for k in ALIASES[name]:
-        v = r.get(k)
-        if v is not None and str(v).strip():
-            return str(v).strip()
+
+def field(row, name):
+    for key in ALIASES[name]:
+        value = row.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
     return ""
 
+
 def validate(results, known_ids):
-    errors = []
-    if not isinstance(results, list):
-        return ["results.json 최상위는 목록이어야 합니다"]
-    seen = set()
-    for i, r in enumerate(results):
-        if not isinstance(r, dict):
-            errors.append(f"[{i}] 객체가 아닙니다"); continue
-        rid, result = r.get("id"), r.get("result")
-        if not rid:
-            errors.append(f"[{i}] id 없음"); continue
+    if not isinstance(results, list) or not results:
+        return ["results.json은 비어 있지 않은 목록이어야 합니다"]
+    errors, seen = [], set()
+    for index, row in enumerate(results):
+        label = f"[{index}]"
+        if not isinstance(row, dict):
+            errors.append(f"{label}: 객체가 아닙니다")
+            continue
+        rid, result = row.get("id"), row.get("result")
+        if not isinstance(rid, str) or not rid.strip() or rid != rid.strip():
+            errors.append(f"{label}: id는 공백 없는 문자열이어야 합니다")
+            continue
         if rid in seen:
             errors.append(f"{rid}: 중복 ID")
         seen.add(rid)
         if rid not in known_ids:
             errors.append(f"{rid}: 체크리스트에 없는 ID")
-        if result not in RESULTS:
-            errors.append(f"{rid}: 판정값 오류 {result!r} (허용: {'/'.join(RESULTS)})"); continue
-        ev, act, owner, due, ex = (field(r, k) for k in ("evidence", "action", "owner", "due", "exception_id"))
-        if ex and not ex.startswith("EX-"):
-            errors.append(f"{rid}: 예외 신청번호는 EX-로 시작해야 합니다: {ex}")
+        for name, keys in ALIASES.items():
+            supplied = [row[k] for k in keys if k in row and row[k] is not None]
+            if any(not isinstance(v, str) or len(v) > 32767 or re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", v) for v in supplied):
+                errors.append(f"{rid}: {name}은 허용 길이의 문자열이어야 합니다")
+            elif len({v.strip() for v in supplied if v.strip()}) > 1:
+                errors.append(f"{rid}: {name} 별칭 값이 충돌합니다")
+        if not isinstance(result, str) or result not in RESULTS:
+            errors.append(f"{rid}: 판정값 오류")
+            continue
+        ev, act, owner, due, ex = (field(row, k) for k in ("evidence", "action", "owner", "due", "exception_id"))
+        if ex and not re.fullmatch(r"EX-[A-Za-z0-9][A-Za-z0-9._-]*", ex):
+            errors.append(f"{rid}: 예외 신청번호 형식 오류")
         if result == "양호" and not ev:
-            errors.append(f"{rid}: 양호는 evidence(증적) 필수")
+            errors.append(f"{rid}: 양호는 evidence 필수")
         if result == "미흡" and not (act and owner and due):
             errors.append(f"{rid}: 미흡은 action·owner·due 필수")
         if result == "해당없음" and not (ev and ex):
-            errors.append(f"{rid}: 해당없음은 evidence(사유)·exception_id(EX-번호) 필수")
+            errors.append(f"{rid}: 해당없음은 evidence·exception_id 필수")
         if result == "조건부 이월" and not (act and owner and due and ex):
             errors.append(f"{rid}: 조건부 이월은 action·owner·due·exception_id 필수")
         if result == "평가 예정" and not (owner and due):
-            errors.append(f"{rid}: 평가 예정은 owner·due(예정일) 필수")
+            errors.append(f"{rid}: 평가 예정은 owner·due 필수")
         if result == "미확인" and not (ev or act):
-            errors.append(f"{rid}: 미확인은 evidence 또는 action(사유) 필수")
+            errors.append(f"{rid}: 미확인은 evidence 또는 action 필수")
         if due:
             try:
+                if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", due):
+                    raise ValueError
                 datetime.date.fromisoformat(due)
             except ValueError:
-                errors.append(f"{rid}: due 날짜 형식 오류 {due!r} (YYYY-MM-DD)")
+                errors.append(f"{rid}: due 날짜 형식 오류")
     return errors
+
 
 def main(xlsx_in, results_json, xlsx_out):
     if os.path.realpath(xlsx_in) == os.path.realpath(xlsx_out):
-        print("오류: 출력 경로가 원본과 같습니다. 원본 덮어쓰기는 거부합니다.", file=sys.stderr); sys.exit(2)
-    results = json.load(open(results_json, encoding="utf-8"))
-    wb = load_workbook(xlsx_in); ws = wb["체크리스트"]
-    headers = [c.value for c in ws[1]]
-    col = {h: i + 1 for i, h in enumerate(headers)}
-    row_of = {}
-    for row in ws.iter_rows(min_row=2):
-        if row[col["ID"] - 1].value:
-            row_of[row[col["ID"] - 1].value] = row[0].row
-    errors = validate(results, set(row_of))
-    if errors:
-        print("전수 검증 실패 — 아무것도 쓰지 않았습니다:", file=sys.stderr)
-        for e in errors:
-            print(" -", e, file=sys.stderr)
-        sys.exit(2)
-    applied = collections.Counter()
-    for r in results:
-        rn = row_of[r["id"]]; result = r["result"]; applied[result] += 1
-        ev, act, owner, due, ex = (field(r, k) for k in ("evidence", "action", "owner", "due", "exception_id"))
-        due_val = datetime.date.fromisoformat(due) if due else None
-        # 반대 칸 초기화 후 판정에 맞는 칸만 채운다 (옛 양호·사유·증적 잔존 방지)
-        vals = {"결과": "", "해당없음 사유": "", "증적번호·파일명": "", "담당": "", "기한": None, "조치 계획": ""}
-        if result == "양호":
-            vals.update({"결과": "양호", "증적번호·파일명": ev, "담당": owner, "기한": due_val, "조치 계획": act})
-        elif result == "미흡":
-            vals.update({"결과": "미흡", "증적번호·파일명": ev, "담당": owner, "기한": due_val, "조치 계획": act})
-        elif result == "해당없음":
-            vals.update({"결과": "해당없음", "해당없음 사유": f"{ex} {ev}", "담당": owner, "기한": due_val, "조치 계획": act})
-        elif result == "조건부 이월":
-            vals.update({"결과": "조건부 이월", "해당없음 사유": f"{ex} {ev}", "담당": owner, "기한": due_val, "조치 계획": act})
-        elif result == "평가 예정":
-            vals.update({"결과": "평가 예정", "담당": owner, "기한": due_val, "조치 계획": act})
-        elif result == "미확인":
-            vals.update({"담당": owner, "기한": due_val, "조치 계획": act or ev})
-        for h, v in vals.items():
-            cell = ws.cell(row=rn, column=col[h], value=v)
-            if h == "기한" and v is not None:
-                cell.number_format = "yyyy-mm-dd"
-    shutil.copy(xlsx_in, xlsx_out)
-    wb.save(xlsx_out)
-    print("applied", dict(applied), "->", xlsx_out)
+        print("오류: 원본 덮어쓰기는 거부합니다.", file=sys.stderr)
+        raise SystemExit(2)
+    with open(results_json, encoding="utf-8") as source:
+        results = json.load(source)
+    wb = load_workbook(xlsx_in)
+    try:
+        ws = wb["체크리스트"]
+        headers = [cell.value for cell in ws[1]]
+        if any(headers.count(h) != 1 for h in REQUIRED):
+            raise ValueError("필수 헤더가 없거나 중복됩니다")
+        col = {h: headers.index(h) + 1 for h in REQUIRED}
+        row_of = {}
+        for row in ws.iter_rows(min_row=2):
+            rid = row[col["ID"] - 1].value
+            if rid is not None:
+                if not isinstance(rid, str) or not rid.strip() or rid != rid.strip() or rid in row_of:
+                    raise ValueError(f"체크리스트 ID 오류 또는 중복: {rid!r}")
+                row_of[rid] = row[0].row
+        errors = validate(results, set(row_of))
+        if errors:
+            print("전수 검증 실패 — 아무것도 쓰지 않았습니다:", file=sys.stderr)
+            for error in errors:
+                print(" -", error, file=sys.stderr)
+            raise SystemExit(2)
+        applied = collections.Counter()
+        for row in results:
+            rn, result = row_of[row["id"]], row["result"]
+            applied[result] += 1
+            ev, act, owner, due, ex = (field(row, k) for k in ("evidence", "action", "owner", "due", "exception_id"))
+            vals = {"결과": result, "해당없음 사유": "", "증적번호·파일명": ev,
+                    "담당": owner, "기한": datetime.date.fromisoformat(due) if due else None, "조치 계획": act}
+            if result in ("해당없음", "조건부 이월"):
+                vals["해당없음 사유"] = f"{ex} {ev}".strip()
+            for header, value in vals.items():
+                cell = ws.cell(row=rn, column=col[header])
+                cell.value = value
+                if isinstance(value, str) and value.startswith("="):
+                    cell.data_type = "s"
+                if header == "기한" and value is not None:
+                    cell.number_format = "yyyy-mm-dd"
+        destination = Path(xlsx_out)
+        fd, temporary = tempfile.mkstemp(prefix=f".{destination.name}.", suffix=".xlsx", dir=destination.parent)
+        os.close(fd)
+        try:
+            wb.save(temporary)
+            os.replace(temporary, destination)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+        print("applied", dict(applied), "->", destination)
+    finally:
+        wb.close()
+
 
 if __name__ == "__main__":
     if len(sys.argv) != 4:
-        print(__doc__, file=sys.stderr); sys.exit(2)
-    main(sys.argv[1], sys.argv[2], sys.argv[3])
+        print(__doc__, file=sys.stderr)
+        raise SystemExit(2)
+    try:
+        main(sys.argv[1], sys.argv[2], sys.argv[3])
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        print(f"오류: {exc}", file=sys.stderr)
+        raise SystemExit(2)

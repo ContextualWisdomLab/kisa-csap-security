@@ -13,10 +13,9 @@ jobs:
     name: Analyze
     # self-hosted runner가 등록되지 않은 경우 GitHub-hosted runner 사용
     # self-hosted runner를 사용하려면 Settings → Actions → Runners에서 등록 필요
-    # 기존 GitHub-hosted runner는 계정 잠금(빌링 이슈) 상태로 실패함
+    # 실행 환경은 유지한다. 워크플로 선언 실패와 실행기/청구 상태는 구분한다.
     runs-on: ubuntu-latest
     permissions:
-      code-security-policy: read
       security-events: write
 
     steps:
