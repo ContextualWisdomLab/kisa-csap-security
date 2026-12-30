@@ -124,7 +124,9 @@ def main(xlsx_in, results_json, xlsx_out):
             for header, value in vals.items():
                 cell = ws.cell(row=rn, column=col[header])
                 cell.value = value
-                if isinstance(value, str) and value.startswith("="):
+                # Excel 수식으로 오인 방지: 모든 문자열 셀을 텍스트 타입으로 강제
+                # (Graphify P1: 증거 텍스트가 수식으로 저장되는 문제 해결)
+                if isinstance(value, str):
                     cell.data_type = "s"
                 if header == "기한" and value is not None:
                     cell.number_format = "yyyy-mm-dd"
