@@ -6,7 +6,9 @@
 양호: evidence. 미흡: action, owner, due. 해당없음: evidence, exception_id.
 조건부 이월: action, owner, due, exception_id. 평가 예정: owner, due.
 미확인: evidence 또는 action. 해당없음 신청번호는 승인 자체가 아니다.
-기한은 YYYY-MM-DD다. 원본과 출력은 다른 파일이어야 한다.
+기한은 YYYY-MM-DD다. 양호·해당없음에서 기한을 생략하면 기존 기한을 지우고,
+미확인에서 생략하거나 null이면 보존하며 빈 문자열이면 지운다.
+원본과 출력은 다른 파일이어야 한다.
 """
 import collections
 import datetime
@@ -128,7 +130,9 @@ def main(xlsx_in, results_json, xlsx_out):
                 vals["담당"] = owner
             supplied_due = any(key in row and row[key] is not None for key in ALIASES["due"])
             if supplied_due:
-                vals["기한"] = datetime.date.fromisoformat(due) if due else ""
+                vals["기한"] = datetime.date.fromisoformat(due) if due else None
+            elif result in ("양호", "해당없음") and not any(key in row for key in ALIASES["due"]):
+                vals["기한"] = None
             if result in ("해당없음", "조건부 이월"):
                 vals["해당없음 사유"] = f"{ex} {ev}".strip()
             else:
