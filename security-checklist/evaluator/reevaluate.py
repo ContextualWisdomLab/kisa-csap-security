@@ -17,9 +17,11 @@ def instant(value):
 
 
 def index(rows):
+    if not isinstance(rows, list):
+        raise ValueError('items must be a list')
     result = {}
     for row in rows:
-        if not isinstance(row, dict) or not isinstance(row.get('id'), str) or not row['id'].strip():
+        if not isinstance(row, dict) or not isinstance(row.get('id'), str) or not row['id'].strip() or row['id'] != row['id'].strip():
             raise ValueError('invalid item ID')
         if row['id'] in result:
             raise ValueError('duplicate item ID')
@@ -28,14 +30,19 @@ def index(rows):
 
 
 def plan(previous, current, now):
+    import re
+    if not isinstance(previous, dict) or not isinstance(current, dict):
+        raise ValueError('snapshot must be objects')
     now = instant(now)
     old, new = index(previous.get('items', [])), index(current['items'])
     if not new:
         raise ValueError('empty scope')
     full_reasons = []
-    for key in ('target_sha', 'catalog_sha256'):
-        if not current.get(key) or previous.get(key) != current[key]:
-            full_reasons.append(key + ' missing/changed')
+    for key, pattern in (('target_sha', r'[0-9a-fA-F]{40}'), ('catalog_sha256', r'[0-9a-fA-F]{64}')):
+        current_value = current.get(key)
+        prior_value = previous.get(key)
+        if not isinstance(current_value, str) or not re.fullmatch(pattern, current_value) or current_value != prior_value:
+            full_reasons.append(key + ' missing/invalid/changed')
     if set(old) != set(new):
         full_reasons.append('new/missing ID')
     required = ('fingerprint', 'evidence_sha256', 'expires_at')

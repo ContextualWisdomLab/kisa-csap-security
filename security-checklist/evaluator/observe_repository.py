@@ -10,17 +10,19 @@ import datetime as dt
 import hashlib
 import io
 import json
+import os
 import subprocess
 from pathlib import Path
 from withdrawal_gate import evaluate
 
 
 def run(repo, revision, output):
-    sha=subprocess.check_output(['git','rev-parse',revision+'^{commit}'],cwd=repo,text=True).strip()
+    env = {key: value for key, value in os.environ.items() if not key.startswith('GIT_')}
+    sha=subprocess.check_output(['git','rev-parse',revision+'^{commit}'],cwd=repo,text=True,env=env).strip()
     p='security-checklist/checklist/headless-software-security-checklist.csv'
-    content=subprocess.check_output(['git','show',sha+':'+p],cwd=repo)
+    content=subprocess.check_output(['git','show',sha+':'+p],cwd=repo,env=env)
     rows=list(csv.DictReader(io.StringIO(content.decode('utf-8-sig'))))
-    required=[r for r in rows if r['철수 전 필수 확인']=='필수']
+    required=[r for r in rows if r['철수 전 필수 확인'].strip()=='필수' or (r.get('차단선') or '').strip()]
     target=Path(output);target.mkdir(parents=True,exist_ok=True)
     if any(target.iterdir()):raise ValueError('use an empty private output directory')
     results=[{'id':r['ID'],'result':'미확인',
@@ -28,6 +30,7 @@ def run(repo, revision, output):
               'action':'Request and independently inspect: '+r['제출 증적'],
               'requirement':r['점검 요구사항'],'source_sha':sha} for r in required]
     (target/'results.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
+    os.chmod(target/'results.json', 0o600)
     report=evaluate(rows,results)
     report.update({'target_sha':sha,'catalog_sha256':hashlib.sha256(content).hexdigest(),
                    'executed_at':dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes'),

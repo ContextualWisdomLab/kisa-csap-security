@@ -81,7 +81,7 @@ def build(csv_path=DEFAULT_CSV, md_path=DEFAULT_MD, out_path=DEFAULT_OUT, refere
         edition = Path(out_path).with_suffix('.md')
         edition.parent.mkdir(parents=True, exist_ok=True)
         columns = list(records[0]) if records else []
-        escape = lambda v: v.replace('|', '&#124;').replace('\n', '<br>')
+        escape = lambda v: v.replace('|', '&#124;').replace(chr(13) + chr(10), '<br>').replace(chr(10), '<br>')
         text = '# 자동화 판본 — CSV에서 생성한 공개용 문서\n\n'
         text += f'현재 {len(records)}개 항목. 파일명의 533은 수령 판본 식별자이며 현재 행 수가 아니다. 자동화는 도구·시험 또는 LLM의 증적 판정 가능성을 뜻하며 구현 완료나 보안 통과를 뜻하지 않는다.\n\n'
         text += '| ' + ' | '.join(columns) + ' |\n|' + '---|'*len(columns) + '\n'
@@ -156,14 +156,24 @@ def build(csv_path=DEFAULT_CSV, md_path=DEFAULT_MD, out_path=DEFAULT_OUT, refere
     add_table(wb.create_sheet(TABS[2]), ['ID','영역','점검 요구사항','평가에 필요한 입력','재평가 주기/트리거','확정값(사업팀 입력)','승인/근거 참조'],
               [[r['ID'],r['영역'],r['점검 요구사항'],r['평가에 필요한 입력'],r['재평가 주기/트리거'],'',''] for r in numeric], 'Thresholds')
     stages = ['요구사항','설계','개발','테스트','배포','운영','폐기']
-    add_table(wb.create_sheet(TABS[3]), ['단계','게이트 의미','재평가 조건','검토 ID 수'],
-              [[s,'해당 단계와 걸치는 단계에 지정된 점검 항목 확인','각 항목의 생명주기·걸치는 단계·재평가 트리거 확인',f'=COUNTIF(체크리스트!L:L,"{s}")+COUNTIF(체크리스트!M:M,"*{s}*")'] for s in stages], 'LifecycleGates')
+    lifecycle = wb.create_sheet(TABS[3])
+    add_table(lifecycle, ['단계','게이트 의미','재평가 조건','검토 ID 수'],
+              [[s,'해당 단계와 걸치는 단계에 지정된 점검 항목 확인','각 항목의 생명주기·걸치는 단계·재평가 트리거 확인',0] for s in stages], 'LifecycleGates')
+    for row in source_records:
+        stage = row.get('생명주기 단계','')
+        overlap = {part.strip() for part in row.get('걸치는 단계','').split('·') if part.strip()}
+        for index, stage_name in enumerate(stages,2):
+            if stage == stage_name or stage_name in overlap:
+                cell = lifecycle.cell(index,4)
+                cell.value += 1
+
     modes = ['상시','기능 단위','릴리스 단위','정기','사건 단위']
     add_table(wb.create_sheet(TABS[4]), ['Agile 적용 단위','운영 방식','적용 ID 수'], [[m,'해당 항목의 Agile 적용 방식과 보조 cadence를 함께 적용',f'=COUNTIF(체크리스트!N:N,"{m}*")'] for m in modes], 'AgileCadence')
     add_table(wb.create_sheet(TABS[5]), ['축','적용 기준','대체 확인','케이스 규칙의 판정 영향'], [
-        ['개발 방식','폭포수·Agile·혼합·자체 개발·외주를 실제 수행 형태대로 선택','계약·역할 및 단계/반복 게이트 증적을 확인','해당없음 후보는 자동 확정 아님'],
+        ['수행 주체','자체 개발·외주·공동 등 실제 수행 주체를 선택','계약·역할 및 단계/반복 게이트 증적을 확인','해당없음 후보는 자동 확정 아님'],
         ['형태','화면 유무와 무관하게 API·배치·에이전트·데이터 흐름 적용','화면이 없으면 API 호출·설정·로그·산출물로 대체','UI 전제 시험은 대체 증적 명시'],
-        ['배포 환경','모바일·폐쇄망·온프레미스·클라우드 등 실제 조건 선택','해당 환경의 제출 증적 및 승인된 대체 확인을 기록','필수 점검 결과를 추측해 면제하지 않음'],
+        ['인프라','폐쇄망·온프레미스·퍼블릭 클라우드·하이브리드 등 실제 조건 선택','해당 환경의 제출 증적 및 승인된 대체 확인을 기록','필수 점검 결과를 추측해 면제하지 않음'],
+        ['개발 방식','폭포수·Agile·하이브리드 등 실제 수행 방식 선택','단계별 검토 증적과 반복 게이트 확인','개발 방식은 수행 주체와 별도 축'],
         ['케이스 충돌','여러 적용 축에서 켜기와 해당없음 후보를 비교','충돌이면 켜기를 우선하고 대체 확인을 수행','사업팀의 최종 판정·예외 승인 필요'],
     ], 'CaseGuidance')
     add_table(wb.create_sheet(TABS[6]), ['ID','영역','증빙 방법','제출 증적','증적 파일','기한','판정 상태'], [[r['ID'],r['영역'],r['증빙 방법'],r['제출 증적'],'','',''] for r in records], 'EvidenceRegister')
@@ -211,6 +221,6 @@ def build(csv_path=DEFAULT_CSV, md_path=DEFAULT_MD, out_path=DEFAULT_OUT, refere
 if __name__ == '__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('--csv',default=str(DEFAULT_CSV)); ap.add_argument('--markdown',default=str(DEFAULT_MD)); ap.add_argument('--output',default=str(DEFAULT_OUT))
-    ap.add_argument('--reference-csv',default=str(DEFAULT_CSV),help='full 721-row source, used to compare Markdown and subset CSV')
+    ap.add_argument('--reference-csv',default=str(DEFAULT_CSV),help='full source, used to compare Markdown and subset CSV')
     args=ap.parse_args()
     print(json.dumps(build(args.csv,args.markdown,args.output,args.reference_csv),ensure_ascii=False,indent=2))

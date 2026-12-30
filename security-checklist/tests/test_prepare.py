@@ -57,6 +57,19 @@ class Pack(unittest.TestCase):
         self.assertTrue(
             any(it['생명주기단계'] == '설계' or '설계' in (it.get('걸치는단계') or '') for it in packet['items']))
 
+    def test_timing_requires_explicit_prefix(self):
+        self.pack('시점:운영')
+        stage_out = self.out.parent / 'stage'
+        proc = subprocess.run([sys.executable, TOOLS / 'prepare_evaluation.py', str(CSV), str(stage_out), '테스트'], text=True, capture_output=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        items = {item['id'] for packet in stage_out.glob('SEC-*.json') for item in json.loads(packet.read_text(encoding='utf-8'))['items']}
+        self.assertIn('SEC-003.4', items)
+        timing_out = self.out.parent / 'timing'
+        proc = subprocess.run([sys.executable, TOOLS / 'prepare_evaluation.py', str(CSV), str(timing_out), '시점:테스트'], text=True, capture_output=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        timing_items = {item['id'] for packet in timing_out.glob('SEC-*.json') for item in json.loads(packet.read_text(encoding='utf-8'))['items']}
+        self.assertNotIn('SEC-003.4', timing_items)
+
     def test_case_modules_written(self):
         proc = subprocess.run([sys.executable, TOOLS / 'prepare_evaluation.py', str(CSV),
                                str(self.out), 'case:수행 주체=외주,형태=화면 있음,AI 기능=없음'],
@@ -87,12 +100,12 @@ class Pack(unittest.TestCase):
             writer = csv.DictWriter(f, fieldnames=list(parent))
             writer.writeheader(); writer.writerows([parent] + rows)
         prepare_evaluation.main(fixture, self.out, 'SEC-001')
-        items = [i['id'] for p in self.out.glob('SEC-*.json') for i in json.loads(p.read_text())['items']]
+        items = [i['id'] for p in self.out.glob('SEC-*.json') for i in json.loads(p.read_text(encoding='utf-8'))['items']]
         self.assertEqual(set(items), {'SEC-001', 'SEC-001.1', 'SEC-001.2', 'SEC-001.3'})
 
     def test_case_metadata_survives_packet(self):
         self.pack('case:규모=1인 개발')
-        packet = json.loads((self.out / 'SEC-001.json').read_text())
+        packet = json.loads((self.out / 'SEC-001.json').read_text(encoding='utf-8'))
         self.assertEqual(packet['case_selection'], {'규모':'1인 개발'})
         self.assertTrue(packet['alternative_checks'])
         self.assertTrue(packet['enabled_modules'])

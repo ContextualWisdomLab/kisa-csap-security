@@ -44,7 +44,7 @@ class Results(unittest.TestCase):
 
     def test_unverified_preserves_both(self):
         ws = self.run_cli([dict(id='SEC-001.1', result='미확인', 증적='기록 일부', 조치='나머지 요청')])
-        self.assertEqual([c.value for c in ws[2][1:]], ['미확인', None, '기록 일부', None, None, '나머지 요청'])
+        self.assertEqual([c.value for c in ws[2][1:]], ['미확인', '이전', '기록 일부', '이전', dt.datetime(2026, 1, 1), '나머지 요청'])
         self.assertIsNone(ws['B3'].value)
 
     def test_text_and_date(self):
@@ -55,9 +55,28 @@ class Results(unittest.TestCase):
         self.assertEqual(ws['F2'].value, dt.datetime(2028, 2, 29))
         self.assertEqual(ws['F2'].number_format, 'yyyy-mm-dd')
 
-    def test_clear_due(self):
-        ws = self.run_cli([dict(id='SEC-001.1', result='양호', 근거='문서 3쪽')])
-        self.assertEqual([c.value for c in ws[2][1:]], ['양호', None, '문서 3쪽', None, None, None])
+    def test_missing_fields_preserve_existing_values(self):
+        ws = self.run_cli([dict(id='SEC-001.1', result='양호', evidence='새 기록')])
+        self.assertEqual([c.value for c in ws[2][1:]], ['양호', '이전', '새 기록', '이전', dt.datetime(2026, 1, 1), '이전'])
+
+    def test_explicit_clear_action(self):
+        ws = self.run_cli([dict(id='SEC-001.1', result='미흡', evidence='새 기록', action='조치', owner='담당', due='2028-02-29')])
+        self.assertEqual([c.value for c in ws[2][1:]], ['미흡', '이전', '새 기록', '담당', dt.datetime(2028, 2, 29), '조치'])
+        self.assertEqual((ws['B2'].value, ws['C2'].value, ws['E2'].value, ws['F2'].value, ws['G2'].value), ('미흡', '이전', '담당', dt.datetime(2028, 2, 29), '조치'))
+
+    def test_output_cannot_overwrite_results_json(self):
+        self.results.write_text(json.dumps([dict(id='SEC-001.1', result='미확인', action='재확인')]), encoding='utf-8')
+        before = self.results.read_bytes()
+        with self.assertRaises(SystemExit):
+            apply_results.main(self.src, self.results, self.results)
+        self.assertEqual(self.results.read_bytes(), before)
+
+    def test_invalid_xlsx_clean_error(self):
+        self.src.write_bytes(b'not an xlsx')
+        self.results.write_text(json.dumps([dict(id='SEC-001.1', result='미확인', action='재확인')]), encoding='utf-8')
+        run = subprocess.run([sys.executable, TOOLS / 'apply_results.py', self.src, self.results, self.out], text=True, capture_output=True)
+        self.assertEqual(run.returncode, 2)
+        self.assertNotIn('Traceback', run.stderr)
 
     def test_duplicate_sheet_id(self):
         self.sheet.append(['SEC-001.1'])
@@ -73,10 +92,10 @@ class Results(unittest.TestCase):
 
     def test_invalid_or_duplicate_input(self):
         row = dict(id='SEC-001.1', result='양호', evidence='문서 3쪽')
-        for bad in ([], [row, row], [dict(row, id='SEC-001.3')], [dict(row, evidence='   ')],
+        for index, bad in enumerate(([], [row, row], [dict(row, id='SEC-001.3')], [dict(row, evidence='   ')],
                     [dict(row, result='해당없음', exception_id='EX-')], [dict(row, evidence='A'*32768)],
-                    [dict(row, 근거='다른 기록')], [dict(row, result='미흡')], [dict(row, due='2026-02-29')]):
-            with self.subTest(case=len(bad)):
+                    [dict(row, 근거='다른 기록')], [dict(row, result='미흡')], [dict(row, due='2026-02-29')])):
+            with self.subTest(case=index):
                 self.run_cli(bad, 2)
 
     def test_atomic_save(self):

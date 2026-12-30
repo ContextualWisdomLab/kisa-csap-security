@@ -3,11 +3,13 @@
 
 범위(scope) 문법:
   all                     전체
-  withdrawal              철수 전 필수 확인 항목만
+  withdrawal              철수 전 필수 또는 차단선 항목 전건
   P0                      우선순위 P0만
   요구사항|설계|개발|테스트|배포|운영|폐기   생명주기 단계 누적 (해당 단계까지, 걸치는 단계 포함)
   단계:폐기               해당 생명주기 단계만
-  배포 전                 최초 평가 가능 시점 누적 (설계·개발·테스트·배포 전)
+  `설계`, `개발`, `테스트`, `운영`은 생명주기 단계 범위다. 최초 평가 시점 누적 범위는 `시점:<TIMINGS 값>` 문법을 쓴다.
+  `TIMINGS` branch is selected only by `시점:<name>`; bare stage names always use cumulative lifecycle selection.
+  시점:배포 전               최초 평가 가능 시점 누적 (설계·개발·테스트·배포 전)
   agile:상시              Agile 적용 방식별 (상시/기능 단위/릴리스 단위/정기/사건 단위)
   A,B,AA                  영역 코드 목록 (A~AA)
   SEC-001,SEC-173         부모 항목 ID 목록
@@ -72,16 +74,19 @@ def main(csv_path, out_dir, scope="all"):
         for note in case_fix:
             print("대체 확인:", note)
     elif scope == "withdrawal":
-        rows = [r for r in rows if r.get("철수 전 필수 확인", "") == "필수"]
+        rows = [r for r in rows if r.get("철수 전 필수 확인", "").strip() == "필수" or r.get("차단선", "").strip()]
     elif scope == "P0":
         rows = [r for r in rows if r["우선순위"] == "P0"]
-    elif scope in TIMINGS:
-        upto = set(TIMINGS[:TIMINGS.index(scope) + 1])
-        rows = [r for r in rows if r.get("최초 평가 가능 시점", "") in upto]
     elif scope in STAGES:
         upto = set(STAGES[:STAGES.index(scope) + 1])
         rows = [r for r in rows if r.get("생명주기 단계", "") in upto or any(
             part in upto for part in r.get("걸치는 단계", "").split("·"))]
+    elif scope.startswith("시점:"):
+        timing = scope.split(":", 1)[1].strip()
+        if timing not in TIMINGS:
+            fail(f"알 수 없는 시점: {timing} (가능: {', '.join(TIMINGS)})")
+        upto = set(TIMINGS[:TIMINGS.index(timing) + 1])
+        rows = [r for r in rows if r.get("최초 평가 가능 시점", "") in upto]
     elif scope.startswith("단계:"):
         stage = scope.split(":", 1)[1].strip()
         if stage not in STAGES:

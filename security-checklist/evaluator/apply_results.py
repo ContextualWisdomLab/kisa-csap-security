@@ -15,9 +15,11 @@ import os
 import re
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 from openpyxl import load_workbook
+from openpyxl.utils.exceptions import InvalidFileException
 
 RESULTS = ("양호", "미흡", "해당없음", "미확인", "평가 예정", "조건부 이월")
 ALIASES = {"evidence": ("evidence", "근거", "증적"), "action": ("action", "조치", "조치 계획"),
@@ -87,8 +89,8 @@ def validate(results, known_ids):
 
 
 def main(xlsx_in, results_json, xlsx_out):
-    if os.path.realpath(xlsx_in) == os.path.realpath(xlsx_out):
-        print("오류: 원본 덮어쓰기는 거부합니다.", file=sys.stderr)
+    if os.path.realpath(xlsx_in) == os.path.realpath(xlsx_out) or os.path.realpath(results_json) == os.path.realpath(xlsx_out):
+        print("오류: 원본 또는 결과 JSON 덮어쓰기는 거부합니다.", file=sys.stderr)
         raise SystemExit(2)
     with open(results_json, encoding="utf-8") as source:
         results = json.load(source)
@@ -117,10 +119,21 @@ def main(xlsx_in, results_json, xlsx_out):
             rn, result = row_of[row["id"]], row["result"]
             applied[result] += 1
             ev, act, owner, due, ex = (field(row, k) for k in ("evidence", "action", "owner", "due", "exception_id"))
-            vals = {"결과": result, "해당없음 사유": "", "증적번호·파일명": ev,
-                    "담당": owner, "기한": datetime.date.fromisoformat(due) if due else None, "조치 계획": act}
+            vals = {"결과": result}
+            if ev:
+                vals["증적번호·파일명"] = ev
+            if act:
+                vals["조치 계획"] = act
+            if owner:
+                vals["담당"] = owner
+            supplied_due = any(key in row and row[key] is not None for key in ALIASES["due"])
+            if supplied_due:
+                vals["기한"] = datetime.date.fromisoformat(due) if due else ""
             if result in ("해당없음", "조건부 이월"):
                 vals["해당없음 사유"] = f"{ex} {ev}".strip()
+            else:
+                if row.get("clear_fields") is True:
+                    vals["해당없음 사유"] = ""
             for header, value in vals.items():
                 cell = ws.cell(row=rn, column=col[header])
                 cell.value = value
@@ -150,6 +163,6 @@ if __name__ == "__main__":
         raise SystemExit(2)
     try:
         main(sys.argv[1], sys.argv[2], sys.argv[3])
-    except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, KeyError, json.JSONDecodeError, InvalidFileException, zipfile.BadZipFile) as exc:
         print(f"오류: {exc}", file=sys.stderr)
         raise SystemExit(2)
