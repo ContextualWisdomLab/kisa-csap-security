@@ -44,3 +44,15 @@ class Gate(unittest.TestCase):
         row={'id':'SEC-001.1','result':'미확인'}
         with self.assertRaises(ValueError):
             evaluate(self.rows,[row,row])
+
+    def test_evidence_failure_reason_and_count(self):
+        for fields, reason in [({'근거': 1}, 'non-string evidence'),
+                               ({'증적': []}, 'non-string evidence'),
+                               ({'evidence': {}}, 'non-string evidence'),
+                               ({'evidence': ' '}, 'empty or conflicting evidence'),
+                               ({'evidence': 'a', '근거': 'b'}, 'empty or conflicting evidence')]:
+            with self.subTest(fields=fields):
+                report = evaluate(self.rows, [dict(id='SEC-001.1', result='양호', **fields)])
+                self.assertEqual(report['gate'], 'FAIL')
+                self.assertEqual(report['unsupported_pass'], 1)
+                self.assertEqual(report['failures'][0]['reason'], reason)

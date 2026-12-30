@@ -132,8 +132,7 @@ def main(xlsx_in, results_json, xlsx_out):
             if result in ("해당없음", "조건부 이월"):
                 vals["해당없음 사유"] = f"{ex} {ev}".strip()
             else:
-                if row.get("clear_fields") is True:
-                    vals["해당없음 사유"] = ""
+                vals["해당없음 사유"] = None
             for header, value in vals.items():
                 cell = ws.cell(row=rn, column=col[header])
                 cell.value = value

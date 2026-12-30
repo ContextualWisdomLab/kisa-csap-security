@@ -76,7 +76,7 @@ def main(csv_path, out_dir, scope="all"):
     elif scope == "withdrawal":
         rows = [r for r in rows if r.get("철수 전 필수 확인", "").strip() == "필수" or r.get("차단선", "").strip()]
     elif scope == "P0":
-        rows = [r for r in rows if r["우선순위"] == "P0"]
+        rows = [r for r in rows if r["우선순위"].strip().upper() == "P0"]
     elif scope in STAGES:
         upto = set(STAGES[:STAGES.index(scope) + 1])
         rows = [r for r in rows if r.get("생명주기 단계", "") in upto or any(

@@ -38,6 +38,7 @@ def evaluate(rows, results):
             raise ValueError('duplicate/unknown result ID')
         observed[rid] = row
     failures = []
+    unsupported = 0
     for rid in sorted(scope):
         row = observed.get(rid)
         if row is None:
@@ -50,12 +51,14 @@ def evaluate(rows, results):
                 reason = 'unverified, adverse, pending or unapproved exception'
             else:
                 values = [row[key] for key in ('evidence', '근거', '증적') if key in row and row[key] is not None]
-                if not values or any(not isinstance(value, str) for value in values) or len({value.strip() for value in values if value.strip()}) != 1:
+                if any(not isinstance(value, str) for value in values):
+                    reason = 'non-string evidence'
+                elif len({value.strip() for value in values if value.strip()}) != 1:
                     reason = 'empty or conflicting evidence'
                 else:
                     continue
+                unsupported += 1
         failures.append({'id': rid, 'gate': 'FAIL', 'reason': reason})
-    unsupported = sum(1 for failure in failures if failure['reason'] == 'empty or conflicting evidence')
     return {
         'gate': 'FAIL' if failures else 'PASS',
         'required': len(required),
@@ -64,7 +67,7 @@ def evaluate(rows, results):
         'observed_required': len(required & set(observed)),
         'missing': len(scope - set(observed)),
         'duplicate': 0,
-        'unsupported_pass': sum(1 for failure in failures if failure['reason'] == 'empty or conflicting evidence'),
+        'unsupported_pass': unsupported,
         'verdicts': dict(Counter(
             (observed[rid].get('result') if isinstance(observed[rid].get('result'), str) else 'invalid verdict') if rid in observed else 'missing'
             for rid in scope

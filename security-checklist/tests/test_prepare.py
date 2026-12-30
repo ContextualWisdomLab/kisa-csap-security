@@ -112,8 +112,23 @@ class Pack(unittest.TestCase):
 
     def test_overlap_design_includes_disposal(self):
         self.pack('설계')
-        packet = json.loads((self.out / 'SEC-083.json').read_text())
+        packet = json.loads((self.out / 'SEC-083.json').read_text(encoding='utf-8'))
         self.assertIn('SEC-083.1', [i['id'] for i in packet['items']])
+
+    def test_p0_normalizes_priority(self):
+        import csv
+        with CSV.open(encoding='utf-8-sig', newline='') as source:
+            rows = list(csv.DictReader(source))[:3]
+        for row, priority in zip(rows, ('P0', ' p0 ', 'P1')):
+            row['우선순위'] = priority
+        path = self.out.parent / 'priorities.csv'
+        with path.open('w', encoding='utf-8', newline='') as f:
+            writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+        prepare_evaluation.main(path, self.out, 'P0')
+        items = json.loads((self.out / 'SEC-001.json').read_text(encoding='utf-8'))['items']
+        self.assertEqual({item['id'] for item in items}, {row['ID'] for row in rows[:2]})
 
     def test_wrong_scope_fails(self):
         err = self.pack('SEC-999~SEC-999', code=2)

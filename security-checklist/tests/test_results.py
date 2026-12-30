@@ -44,7 +44,7 @@ class Results(unittest.TestCase):
 
     def test_unverified_preserves_both(self):
         ws = self.run_cli([dict(id='SEC-001.1', result='미확인', 증적='기록 일부', 조치='나머지 요청')])
-        self.assertEqual([c.value for c in ws[2][1:]], ['미확인', '이전', '기록 일부', '이전', dt.datetime(2026, 1, 1), '나머지 요청'])
+        self.assertEqual([c.value for c in ws[2][1:]], ['미확인', None, '기록 일부', '이전', dt.datetime(2026, 1, 1), '나머지 요청'])
         self.assertIsNone(ws['B3'].value)
 
     def test_text_and_date(self):
@@ -56,13 +56,15 @@ class Results(unittest.TestCase):
         self.assertEqual(ws['F2'].number_format, 'yyyy-mm-dd')
 
     def test_missing_fields_preserve_existing_values(self):
+        self.sheet['B2'] = '해당없음'
+        self.book.save(self.src)
         ws = self.run_cli([dict(id='SEC-001.1', result='양호', evidence='새 기록')])
-        self.assertEqual([c.value for c in ws[2][1:]], ['양호', '이전', '새 기록', '이전', dt.datetime(2026, 1, 1), '이전'])
+        self.assertEqual([c.value for c in ws[2][1:]], ['양호', None, '새 기록', '이전', dt.datetime(2026, 1, 1), '이전'])
 
     def test_explicit_clear_action(self):
         ws = self.run_cli([dict(id='SEC-001.1', result='미흡', evidence='새 기록', action='조치', owner='담당', due='2028-02-29')])
-        self.assertEqual([c.value for c in ws[2][1:]], ['미흡', '이전', '새 기록', '담당', dt.datetime(2028, 2, 29), '조치'])
-        self.assertEqual((ws['B2'].value, ws['C2'].value, ws['E2'].value, ws['F2'].value, ws['G2'].value), ('미흡', '이전', '담당', dt.datetime(2028, 2, 29), '조치'))
+        self.assertEqual([c.value for c in ws[2][1:]], ['미흡', None, '새 기록', '담당', dt.datetime(2028, 2, 29), '조치'])
+        self.assertEqual((ws['B2'].value, ws['C2'].value, ws['E2'].value, ws['F2'].value, ws['G2'].value), ('미흡', None, '담당', dt.datetime(2028, 2, 29), '조치'))
 
     def test_output_cannot_overwrite_results_json(self):
         self.results.write_text(json.dumps([dict(id='SEC-001.1', result='미확인', action='재확인')]), encoding='utf-8')
