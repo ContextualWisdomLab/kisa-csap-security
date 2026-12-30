@@ -1,1 +1,3 @@
 .DS_Store
+/.pr7-private/
+/security-checklist/**/__pycache__/
