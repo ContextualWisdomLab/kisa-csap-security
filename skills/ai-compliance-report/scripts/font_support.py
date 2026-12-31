@@ -46,6 +46,7 @@ import hashlib
 import io
 import json
 import os
+import tempfile
 from pathlib import Path
 import re
 import sys
@@ -530,8 +531,18 @@ def prepare_docx(source, dest):
     prepared = buffer.getvalue()
     if hashlib.sha256(source.read_bytes()).hexdigest() != input_sha:
         raise RuntimeError('source changed during preparation')
-    with open(dest, 'xb') as handle:  # exclusive create; never follows an existing link
-        handle.write(prepared)
+    # Atomic write: write to temp file, then rename to dest
+    temp_fd, temp_path = tempfile.mkstemp(dir=dest.parent, prefix='.tmp-', suffix='.docx')
+    try:
+        with os.fdopen(temp_fd, 'wb') as handle:
+            handle.write(prepared)
+        if dest.exists():
+            os.unlink(dest)
+        os.rename(temp_path, dest)
+    except Exception:
+        if os.path.exists(temp_path):
+            os.unlink(temp_path)
+        raise
     families = [item['family'] for item in classifier.inventory]
     return {
         'mode': 'glyph-preflight-fallback',

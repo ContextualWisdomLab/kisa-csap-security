@@ -145,6 +145,10 @@ def export_word(source: Path, pdf: Path):
         copy = work / ('input-' + uuid.uuid4().hex + '.docx')
         staged_pdf = work / 'export.pdf'
         shutil.copyfile(source, copy)
+        # Re-hash source after copy to detect TOCTOU race between initial hash and copy
+        after_copy = _sha256(source)
+        if after_copy != before:
+            raise RuntimeError('Word source DOCX changed between hash and copy; PDF not published')
         try:
             if platform.system() == 'Darwin':
                 result = _export_macos(copy, staged_pdf)
@@ -284,7 +288,13 @@ def temporary_word_fonts(font_paths):
     try:
         for index, source in enumerate(paths):
             target = owner / (str(index) + '-' + source.name)
-            shutil.copyfile(source, target)
+            try:
+                shutil.copyfile(source, target)
+            except Exception as exc:
+                # partial/corrupt copy left behind — clean up
+                if target.is_file():
+                    target.unlink()
+                raise RuntimeError(f'Font copy failed: {exc}') from exc
             state = {'path': target, 'inode': target.stat().st_ino, 'hash': _sha256(target), 'registered': False}
             owned.append(state)
             state['registered'] = operation(target, True)

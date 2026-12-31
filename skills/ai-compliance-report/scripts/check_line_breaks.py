@@ -69,7 +69,15 @@ def page_lines(pdf):
         raise RuntimeError('pdftotext failed: ' + result.stderr.strip()[:300])
     output = result.stdout or ''
     pages = output.replace(WORD_JOINER, '').split('\f')
-    return [[line for line in page.splitlines()] for page in pages if page.strip()]
+    # Preserve page indices even for blank pages; filter only blank-page-text
+    filtered_pages = []
+    for i, page in enumerate(pages):
+        if page.strip():
+            filtered_pages.append((i, [line for line in page.splitlines()]))
+        else:
+            # blank page — keep index but mark empty
+            filtered_pages.append((i, []))
+    return [lines for _, lines in filtered_pages]
 
 
 def column_segments(line):

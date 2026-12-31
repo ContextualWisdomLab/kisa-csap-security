@@ -79,6 +79,16 @@ def _font_checker():
     raise ValueError(NO_CHECKER)
 
 
+def _docx_font_request(docx_path):
+    """Extract the DOCX font request from the document's default font style."""
+    try:
+        from docx import Document
+        doc = Document(str(docx_path))
+        return doc.styles['Normal'].font.name or '바탕'
+    except Exception:
+        return '바탕'
+
+
 def check_fonts(rows, policy):
     allowed = FONT_POLICIES[policy]
     names = [row['name'] for row in rows]
@@ -189,7 +199,7 @@ def render(input_path, output_dir, renderer='auto'):
         receipt = {
             'mode': 'render', 'renderer': chosen, 'input_sha256': before,
             'prepared_docx_sha256': prep['prepared_sha256'], 'pdf': pdf.name, 'pdf_sha256': _sha256(staged),
-            'font_file_sha256': FONT_SHA256, 'docx_font_request': '바탕',
+            'font_file_sha256': FONT_SHA256, 'docx_font_request': _docx_font_request(source),
             'primary_family': prep['primary_family'], 'used_families': prep['used_families'],
             'fallbacks': prep['fallbacks'], 'complex_sequences': prep['complex_sequences'],
             'shaping_verified': prep['shaping_verified'], 'preflight_warnings': prep['warnings'],
