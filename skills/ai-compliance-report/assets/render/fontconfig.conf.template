@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+{{FONT_DIRS}}
+  <cachedir>{{CACHE_DIR}}</cachedir>
+  <match target="pattern">
+    <test name="family" compare="eq"><string>바탕</string></test>
+    <edit name="family" mode="assign" binding="strong"><string>Noto Serif KR</string></edit>
+  </match>
+  <match target="pattern">
+    <test name="family" compare="eq"><string>Batang</string></test>
+    <edit name="family" mode="assign" binding="strong"><string>Noto Serif KR</string></edit>
+  </match>
+</fontconfig>

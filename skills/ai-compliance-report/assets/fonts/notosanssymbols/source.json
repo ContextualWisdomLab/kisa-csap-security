@@ -1,0 +1,29 @@
+{
+  "family": "Noto Sans Symbols",
+  "license": "OFL-1.1",
+  "google_fonts_repository": "https://github.com/google/fonts",
+  "google_fonts_commit": "2fe1e8c6b137fb13041a7cfca6fdcd8a910ea4dc",
+  "google_fonts_path": "ofl/notosanssymbols",
+  "files": {
+    "METADATA.pb": {
+      "bytes": 1842,
+      "sha256": "821336fcf91e165c33f5baa9fff910ddb8ba7ce8b046b90d512cc9fa1e5bd540",
+      "source_name": "METADATA.pb"
+    },
+    "NotoSansSymbols[wght].ttf": {
+      "bytes": 372684,
+      "sha256": "f7e7e04b4a24b6c78893d50cbfd2b2f6cae49617ab047bfef668d252adb128f7",
+      "source_name": "NotoSansSymbols[wght].ttf"
+    },
+    "OFL.txt": {
+      "bytes": 4383,
+      "sha256": "b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0",
+      "source_name": "OFL.txt"
+    }
+  },
+  "git_lfs_required": false,
+  "git_lfs_reason": "Total bundled fonts are below 50 MiB.",
+  "rendering_policy": "Actual Unicode cmap coverage required.",
+  "upstream_repository": "https://github.com/notofonts/symbols",
+  "upstream_commit": "b61fa7f86fb7d4163ee11d46d0977393f98d4f7a"
+}

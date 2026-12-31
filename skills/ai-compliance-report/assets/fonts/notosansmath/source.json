@@ -1,0 +1,29 @@
+{
+  "family": "Noto Sans Math",
+  "license": "OFL-1.1",
+  "google_fonts_repository": "https://github.com/google/fonts",
+  "google_fonts_commit": "2fe1e8c6b137fb13041a7cfca6fdcd8a910ea4dc",
+  "google_fonts_path": "ofl/notosansmath",
+  "files": {
+    "METADATA.pb": {
+      "bytes": 1610,
+      "sha256": "288d83a804986f529e750bb04a5adf31d9dcb5e785301e27c66cd675b938916d",
+      "source_name": "METADATA.pb"
+    },
+    "NotoSansMath-Regular.ttf": {
+      "bytes": 1015396,
+      "sha256": "3f495fe933c06786e4d5f6d86b8ee70b6753a68ee3b9d87528726de0f6e2c47d",
+      "source_name": "NotoSansMath-Regular.ttf"
+    },
+    "OFL.txt": {
+      "bytes": 4380,
+      "sha256": "403a95275b469061b7d4371c328e0ada3bc7d63328abe2e88aad5cd243b2fe21",
+      "source_name": "OFL.txt"
+    }
+  },
+  "git_lfs_required": false,
+  "git_lfs_reason": "Total bundled fonts are below 50 MiB.",
+  "rendering_policy": "Actual Unicode cmap coverage required.",
+  "upstream_repository": "https://www.github.com/notofonts/math",
+  "upstream_commit": "4b78263eac2301b04367d600a07b521cfbff0867"
+}
