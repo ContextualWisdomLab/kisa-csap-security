@@ -13,7 +13,7 @@ import apply_results
 class WorkbookRoundtrip(unittest.TestCase):
     def test_full_and_subset_public_roundtrip(self):
         with tempfile.TemporaryDirectory() as temp:
-            for name,count in [('headless-software-security-checklist.csv',763),('security-checklist-automatable-763.csv',763)]:
+            for name,count in [('headless-software-security-checklist.csv',770),('security-checklist-automatable-763.csv',763)]:
                 with self.subTest(name=name):
                     output=Path(temp)/name.replace('.csv','.xlsx')
                     receipt=build(DEFAULT_CSV.parent/name,DEFAULT_MD,output,DEFAULT_CSV)
