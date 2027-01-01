@@ -11,7 +11,7 @@
   `TIMINGS` branch is selected only by `시점:<name>`; bare stage names always use cumulative lifecycle selection.
   시점:배포 전               최초 평가 가능 시점 누적 (설계·개발·테스트·배포 전)
   agile:상시              Agile 적용 방식별 (상시/기능 단위/릴리스 단위/정기/사건 단위)
-  A,B,AA                  영역 코드 목록 (A~AA)
+  A,B,AA,AC               영역 코드 목록 (CSV에 있는 영역)
   SEC-001,SEC-173         부모 항목 ID 목록
   SEC-001~SEC-010         부모 항목 ID 범위
   SEC-002.1               하위 항목 ID (부모와 섞어 쓸 수 있음)
@@ -119,7 +119,7 @@ def main(csv_path, out_dir, scope="all"):
             elif tok in areas:
                 selected += [r for r in rows if r["영역"].split(".")[0] == tok]
             else:
-                fail(f"알 수 없는 범위: {tok} (영역 A~AA, 부모 ID SEC-###, 하위 ID, SEC-###~SEC-### 중 하나)")
+                fail(f"알 수 없는 범위: {tok} (CSV 영역 코드, 부모 ID SEC-###, 하위 ID, SEC-###~SEC-### 중 하나)")
         seen = set(); rows = []
         for r in selected:
             if r["ID"] not in seen:

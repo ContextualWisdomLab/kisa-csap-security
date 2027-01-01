@@ -31,12 +31,23 @@ class Pack(unittest.TestCase):
         return files
 
     def test_all_packets_count(self):
-        files = self.pack('all', expect_count=248)
+        files = self.pack('all', expect_count=249)
         manifest = json.loads((self.out / 'manifest.json').read_text(encoding='utf-8'))
         self.assertEqual(manifest['scope'], 'all')
-        self.assertEqual(manifest['items'], 763)
+        self.assertEqual(manifest['items'], 768)
+        self.assertIn('SEC-249.json', files)
         del manifest['generated_at']
         self.assertEqual(set(manifest), {'scope', 'packets', 'items'})
+
+    def test_information_security_disclosure_scope(self):
+        self.assertEqual(self.pack('AC,SEC-249', expect_count=1), ['SEC-249.json'])
+        packet = json.loads((self.out / 'SEC-249.json').read_text(encoding='utf-8'))
+        self.assertEqual([item['id'] for item in packet['items']],
+                         [f'SEC-249.{i}' for i in range(1, 6)])
+        for item in packet['items']:
+            self.assertEqual(item['평가가능성'], 'B. 증적 제출 시 평가 가능')
+            self.assertTrue(item['제출증적'])
+            self.assertIn('information-security-disclosure-crosswalk.md', item['근거'])
 
     def test_range_excludes_stale(self):
         self.pack('SEC-001~SEC-002', expect_count=2)
