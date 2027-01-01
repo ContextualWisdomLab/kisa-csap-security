@@ -72,6 +72,9 @@ class LinkedInformation(unittest.TestCase):
             self.assertIn('2027-01-01', items['SEC-250.2']['평가방법'])
             self.assertIn('2027-05-01', items['SEC-250.7']['평가방법'])
             self.assertIn('2027-05-01', items['SEC-250.6']['평가방법'])
+            # 대상 판단 근거가 없으면 미확인이며 미흡 사유가 아니다.
+            self.assertIn('불명확하면 미확인', items['SEC-250.7']['평가방법'])
+            self.assertNotIn('대상 판단 근거', items['SEC-250.7']['미흡기준'])
             self.assertIn('각 자격의 자기 측 허용', items['SEC-250.5']['평가방법'])
             self.assertIn('고시의 명시적 양방향 자격 분리 의무가 아닌', items['SEC-250.5']['평가방법'])
 
