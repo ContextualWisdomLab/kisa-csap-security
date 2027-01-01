@@ -21,6 +21,9 @@ class InformationSecurityDisclosure(unittest.TestCase):
 
     def test_rows_and_sources_propagate_without_claiming_full_automation(self):
         self.assertEqual(self.ids, {key for key in self.full if key.startswith('SEC-249.')})
+        baseline = set((ROOT / 'tests/fixtures/automatable-763-baseline-ids.txt').read_text(encoding='utf-8').splitlines())
+        self.assertEqual(len(baseline), 763)
+        self.assertLessEqual(baseline, set(self.auto))
         self.assertLessEqual(set(self.auto), set(self.full))
         self.assertLessEqual(self.ids, set(self.auto))
         for rid in self.ids:
