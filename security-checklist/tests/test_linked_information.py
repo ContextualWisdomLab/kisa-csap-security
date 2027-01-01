@@ -52,6 +52,15 @@ class LinkedInformation(unittest.TestCase):
         invalid[0]['returned_data'] = 1
         self.assertEqual(self.run_check(invalid), (1, False))
 
+    def test_deeply_nested_json_fails_with_structured_result(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'deep.json'
+            path.write_text('[' * 10000 + '0' + ']' * 10000, encoding='utf-8')
+            proc = subprocess.run([sys.executable, CHECK, path], capture_output=True, text=True, timeout=10)
+            self.assertEqual(proc.returncode, 1)
+            self.assertEqual(json.loads(proc.stdout), {'item': 'SEC-250.5', 'observations_match': False})
+            self.assertNotIn('Traceback', proc.stderr)
+
     def test_packet_preserves_applicability_timing_and_test_criteria(self):
         with tempfile.TemporaryDirectory() as tmp:
             proc = subprocess.run([sys.executable, TOOLS / 'prepare_evaluation.py', CATALOG, tmp, 'SEC-250'], capture_output=True, text=True, timeout=30)

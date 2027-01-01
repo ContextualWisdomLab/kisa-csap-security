@@ -37,7 +37,7 @@ def main():
     args = parser.parse_args()
     try:
         accepted = check(json.loads(args.observations.read_text(encoding='utf-8')))
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         accepted = False
     print(json.dumps({'item': 'SEC-250.5', 'observations_match': accepted}))
     return 0 if accepted else 1
