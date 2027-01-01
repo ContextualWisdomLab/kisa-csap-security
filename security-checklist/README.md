@@ -2,7 +2,7 @@
 
 화면 없는 소프트웨어·시스템을 포함한 범용 보안성 점검 체크리스트와 평가 에이전트입니다.
 
-- `checklist/` — 체크리스트 문서본과 CSV (733개 하위 항목, 영역 A~AA)
+- `checklist/` — 체크리스트 문서본과 CSV (770개 하위 항목, 영역 A~AB)
 - `evaluator/` — 평가 에이전트 지침과 스크립트
   - `SKILL.md` 평가 지침
   - `prepare_evaluation.py` 평가 패킷 생성

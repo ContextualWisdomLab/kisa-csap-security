@@ -31,10 +31,10 @@ class Pack(unittest.TestCase):
         return files
 
     def test_all_packets_count(self):
-        files = self.pack('all', expect_count=248)
+        files = self.pack('all', expect_count=249)
         manifest = json.loads((self.out / 'manifest.json').read_text(encoding='utf-8'))
         self.assertEqual(manifest['scope'], 'all')
-        self.assertEqual(manifest['items'], 763)
+        self.assertEqual(manifest['items'], 770)
         del manifest['generated_at']
         self.assertEqual(set(manifest), {'scope', 'packets', 'items'})
 
