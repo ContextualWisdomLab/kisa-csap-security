@@ -84,4 +84,13 @@ class InformationSecurityDisclosure(unittest.TestCase):
             self.assertEqual(manifest['items'], 5)
             self.assertEqual(manifest['packets'], ['SEC-249.json'])
             packet = json.loads((out / 'SEC-249.json').read_text(encoding='utf-8'))
-            self.assertEqual({item['id'] for item in packet['items']}, self.ids)
+            items = {item['id']: item for item in packet['items']}
+        self.assertEqual(set(items), self.ids)
+        for rid, required in {
+            'SEC-249.2': ('변동사항의 사유 발생일', '다음 날까지 별표 3의2', '신고'),
+            'SEC-249.4': ('계약상 투입공수(단위·투입기간 포함)', '단순 인원수로 대체하지 않는다'),
+            'SEC-249.5': ('공시연도의 직전년도 말 기준', '활동 현황을 갈음', '점검 현황 자체는 갈음하지 않는다'),
+        }.items():
+            with self.subTest(rid=rid):
+                for phrase in required:
+                    self.assertIn(phrase, items[rid]['평가방법'])
