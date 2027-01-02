@@ -77,13 +77,14 @@ def add_table(ws, headers, rows, table_name):
 
 def build(csv_path=DEFAULT_CSV, md_path=DEFAULT_MD, out_path=DEFAULT_OUT, reference_csv=None):
     records = csv_read(Path(csv_path))
-    if Path(csv_path).name == 'security-checklist-automatable-533.csv':
+    edition_match = re.search(r'security-checklist-automatable-(\d+)\.csv$', Path(csv_path).name)
+    if edition_match:
         edition = Path(out_path).with_suffix('.md')
         edition.parent.mkdir(parents=True, exist_ok=True)
         columns = list(records[0]) if records else []
         escape = lambda v: v.replace('|', '&#124;').replace(chr(13) + chr(10), '<br>').replace(chr(10), '<br>')
         text = '# 자동화 판본 — CSV에서 생성한 공개용 문서\n\n'
-        text += f'현재 {len(records)}개 항목. 파일명의 533은 수령 판본 식별자이며 현재 행 수가 아니다. 자동화는 도구·시험 또는 LLM의 증적 판정 가능성을 뜻하며 구현 완료나 보안 통과를 뜻하지 않는다.\n\n'
+        text += f'현재 {len(records)}개 항목. 파일명의 {edition_match.group(1)}은 수령 판본 식별자이며 현재 행 수가 아니다. 자동화는 도구·시험 또는 LLM의 증적 판정 가능성을 뜻하며 구현 완료나 보안 통과를 뜻하지 않는다.\n\n'
         text += '| ' + ' | '.join(columns) + ' |\n|' + '---|'*len(columns) + '\n'
         text += ''.join('| ' + ' | '.join(escape(row[h]) for h in columns) + ' |\n' for row in records)
         edition.write_text(text, encoding='utf-8')
